@@ -13,7 +13,7 @@ struct MeetingsTab: View {
                         emptyState
                     } else {
                         ForEach(state.meetings) { meeting in
-                            MeetingRow(meeting: meeting, viewModel: viewModel)
+                            MeetingRow(meeting: meeting, viewModel: viewModel, imageForName: state.avatarImage)
                                 .contentShape(Rectangle())
                                 .onTapGesture {
                                     path.append(meeting.id)
@@ -33,7 +33,8 @@ struct MeetingsTab: View {
                     MeetingDetail(
                         meeting: $boundState.meetings[idx],
                         viewModel: viewModel,
-                        speakers: state.speakers.map(\.name)
+                        speakers: state.speakers.map(\.name),
+                        imageForName: state.avatarImage
                     )
                 }
             }
@@ -62,10 +63,11 @@ struct MeetingsTab: View {
 struct MeetingRow: View {
     let meeting: Meeting
     let viewModel: MeetingsViewModel
+    var imageForName: ((String) -> NSImage?)? = nil
 
     var body: some View {
         HStack(spacing: 10) {
-            AvatarStack(names: meeting.speakers)
+            AvatarStack(names: meeting.speakers, imageForName: imageForName)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(meeting.title)

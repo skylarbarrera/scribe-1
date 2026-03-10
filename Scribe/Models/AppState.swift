@@ -10,6 +10,8 @@ final class AppState {
     var recording = false
     var recordingTitle = ""
     var recordingElapsed: TimeInterval = 0
+    var recordingStartDate: Date?
+    var transcribing = false
 
     // Calendar / OAuth
     var calendarConnected = false
@@ -21,8 +23,8 @@ final class AppState {
     // Speakers
     var speakers: [Speaker] = []
 
-    // Meetings (mock for now)
-    var meetings: [Meeting] = Meeting.mockMeetings
+    // Meetings
+    var meetings: [Meeting] = []
 
     // Settings
     @ObservationIgnored
@@ -30,10 +32,12 @@ final class AppState {
 
     // Callbacks
     var onRecordingChanged: ((Bool) -> Void)?
+    var onTrayStateChanged: (() -> Void)?
 
     // Polling
     private var healthTimer: Timer?
     private var recordingTimer: Timer?
+    private var stoppingRecording = false
 
     /// Whether a given speaker email matches the signed-in user.
     func isCurrentUser(email: String?) -> Bool {
@@ -41,7 +45,17 @@ final class AppState {
         return userEmail.lowercased() == speakerEmail.lowercased()
     }
 
+    /// Returns the profile image for a speaker name, if available.
+    func avatarImage(for speakerName: String) -> NSImage? {
+        // Match current user by profile name.
+        if let name = profileName, !name.isEmpty, speakerName == name {
+            return profileImage
+        }
+        return nil
+    }
+
     init() {
+        loadMeetings()
         startHealthPolling()
         // Eagerly load calendar profile + speakers on launch.
         Task {
@@ -72,6 +86,13 @@ final class AppState {
             serverOnline = true
             let wasRecording = recording
             recording = health.recording
+
+            // If we were recording and now we're not, the recording ended
+            // externally. Skip if we're already handling a user-initiated stop.
+            if wasRecording && !recording && recordingStartDate != nil && !stoppingRecording {
+                handleRecordingStopped(wavPath: nil)
+            }
+
             if wasRecording != recording {
                 onRecordingChanged?(recording)
             }
@@ -90,6 +111,7 @@ final class AppState {
             recording = true
             recordingTitle = title
             recordingElapsed = 0
+            recordingStartDate = Date()
             onRecordingChanged?(true)
             startRecordingTimer()
         } catch {
@@ -99,23 +121,111 @@ final class AppState {
 
     @MainActor
     func stopRecording() async {
+        stoppingRecording = true
+        defer { stoppingRecording = false }
+
+        var wavPath: String?
+        var serverDuration: Double?
+
         do {
-            _ = try await ScribeAPI.shared.stopRecording()
-            recording = false
-            onRecordingChanged?(false)
-            stopRecordingTimer()
+            let result = try await ScribeAPI.shared.stopRecording()
+            wavPath = result.wavPath
+            serverDuration = result.durationSec
         } catch {
-            // Error handled silently.
+            // 409 = already stopped, still create the meeting.
+        }
+
+        recording = false
+        onRecordingChanged?(false)
+        stopRecordingTimer()
+        handleRecordingStopped(wavPath: wavPath, serverDuration: serverDuration)
+    }
+
+    /// Shared logic for creating a meeting when recording ends, regardless of how it stopped.
+    @MainActor
+    private func handleRecordingStopped(wavPath: String?, serverDuration: Double? = nil) {
+        let title = recordingTitle.isEmpty ? "Untitled Recording" : recordingTitle
+        let startDate = recordingStartDate ?? Date()
+        let duration = serverDuration ?? recordingElapsed
+
+        // Guard against creating duplicate meetings (health poll + explicit stop race).
+        guard recordingStartDate != nil else { return }
+        recordingStartDate = nil
+
+        // Current user is always the first speaker.
+        var initialSpeakers: [String] = []
+        if let name = profileName, !name.isEmpty {
+            initialSpeakers.append(name)
+        }
+
+        let meeting = Meeting(
+            title: title,
+            date: startDate,
+            duration: duration,
+            speakers: initialSpeakers,
+            filePath: wavPath
+        )
+        meetings.insert(meeting, at: 0)
+        saveMeetings()
+
+        guard let wavPath else {
+            // No audio file — nothing to transcribe.
+            return
+        }
+
+        let meetingID = meeting.id
+        transcribing = true
+        onTrayStateChanged?()
+
+        Task {
+            await self.runTranscription(wavPath: wavPath, meetingID: meetingID)
+        }
+    }
+
+    @MainActor
+    private func runTranscription(wavPath: String, meetingID: UUID) async {
+        defer {
+            transcribing = false
+            onTrayStateChanged?()
+        }
+
+        do {
+            let result = try await ScribeAPI.shared.transcribeDiarize(wavPath: wavPath)
+
+            guard let idx = meetings.firstIndex(where: { $0.id == meetingID }) else { return }
+
+            // Map server segments to model segments.
+            meetings[idx].segments = result.segments.map { seg in
+                Meeting.TranscriptSegment(
+                    speaker: seg.speaker,
+                    text: seg.text,
+                    start: seg.start,
+                    end: seg.end
+                )
+            }
+
+            // Merge speakers: keep current user first, add any new ones from transcription.
+            let existing = Set(meetings[idx].speakers)
+            let newSpeakers = result.speakers.filter { !existing.contains($0) }
+            meetings[idx].speakers.append(contentsOf: newSpeakers)
+
+            // Flag if any unknown speakers remain.
+            meetings[idx].hasUnknownSpeakers = meetings[idx].speakers.contains { $0.hasPrefix("SPEAKER_") }
+
+            saveMeetings()
+        } catch {
+            // Transcription failed — meeting stays with empty segments.
         }
     }
 
     private func startRecordingTimer() {
         recordingElapsed = 0
-        recordingTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
-            Task { @MainActor in
-                self?.recordingElapsed += 1
-            }
+        // Schedule on RunLoop.main so SwiftUI picks up changes immediately.
+        recordingTimer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
+            guard let self, let start = self.recordingStartDate else { return }
+            self.recordingElapsed = Date().timeIntervalSince(start)
         }
+        RunLoop.main.add(recordingTimer!, forMode: .common)
     }
 
     private func stopRecordingTimer() {
@@ -141,6 +251,38 @@ final class AppState {
             speakers.removeAll { $0.name == name }
         } catch {
             // Keep existing list on error.
+        }
+    }
+
+    // MARK: - Meeting Persistence
+
+    private var meetingsFileURL: URL {
+        URL(fileURLWithPath: savePath).appendingPathComponent("meetings.json")
+    }
+
+    func saveMeetings() {
+        do {
+            let dir = URL(fileURLWithPath: savePath)
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            let encoder = JSONEncoder()
+            encoder.dateEncodingStrategy = .iso8601
+            let data = try encoder.encode(meetings)
+            try data.write(to: meetingsFileURL, options: .atomic)
+        } catch {
+            // Save failed silently — data stays in memory.
+        }
+    }
+
+    private func loadMeetings() {
+        let url = meetingsFileURL
+        guard FileManager.default.fileExists(atPath: url.path) else { return }
+        do {
+            let data = try Data(contentsOf: url)
+            let decoder = JSONDecoder()
+            decoder.dateDecodingStrategy = .iso8601
+            meetings = try decoder.decode([Meeting].self, from: data)
+        } catch {
+            // Load failed — start fresh.
         }
     }
 

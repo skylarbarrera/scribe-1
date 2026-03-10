@@ -45,7 +45,6 @@ struct PopoverView: View {
 
             // Tab bar
             tabBar
-                .padding(.vertical, 6)
         }
         .frame(width: 320, height: 480)
         .background(.ultraThinMaterial)
@@ -53,17 +52,78 @@ struct PopoverView: View {
 
     // MARK: - Header
 
+    /// The asset name for the header cat icon, matching current app state.
+    private var headerIconName: String {
+        if state.recording {
+            let frames = ["ListeningFrame1", "ListeningFrame2", "ListeningFrame3"]
+            let idx = Int(state.recordingElapsed * 4) % frames.count
+            return frames[idx]
+        } else if state.transcribing {
+            let frames = ["WritingFrame1", "WritingFrame2", "WritingFrame3"]
+            let idx = Int(Date().timeIntervalSinceReferenceDate * 3) % frames.count
+            return frames[idx]
+        }
+        return "TrayIcon"
+    }
+
     private var header: some View {
-        HStack {
-            Text("Scribe")
+        HStack(spacing: 6) {
+            Image(headerIconName)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: 24, height: 24)
+
+            Text("Whisker")
                 .font(.headline)
 
             Spacer()
 
             if state.recording {
                 RecordingBadge(elapsed: state.recordingElapsed)
+
+                Button {
+                    Task { await state.stopRecording() }
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "stop.fill")
+                            .font(.system(size: 8))
+                        Text("Stop")
+                            .font(.caption.weight(.semibold))
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(.red, in: Capsule())
+                }
+                .buttonStyle(.plain)
+            } else if state.transcribing {
+                HStack(spacing: 4) {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text("Transcribing")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             } else {
                 StatusBadge(online: state.serverOnline)
+
+                Button {
+                    Task { await state.startRecording() }
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "mic.fill")
+                            .font(.system(size: 9))
+                        Text("Record")
+                            .font(.caption.weight(.semibold))
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(.red, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .disabled(!state.serverOnline)
+                .opacity(state.serverOnline ? 1 : 0.4)
             }
         }
     }
@@ -78,18 +138,21 @@ struct PopoverView: View {
                         selectedTab = tab
                     }
                 } label: {
-                    VStack(spacing: 2) {
+                    VStack(spacing: 3) {
                         Image(systemName: tab.icon)
-                            .font(.system(size: 16))
+                            .font(.system(size: 18))
                         Text(tab.rawValue)
                             .font(.caption2)
                     }
-                    .frame(maxWidth: .infinity)
-                    .foregroundStyle(selectedTab == tab ? .primary : .secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .contentShape(Rectangle())
+                    .foregroundStyle(selectedTab == tab ? .white : .white.opacity(0.5))
                 }
                 .buttonStyle(.plain)
             }
         }
+        .frame(height: 44)
+        .background(Color(nsColor: .init(white: 0.12, alpha: 1)))
     }
 }
 

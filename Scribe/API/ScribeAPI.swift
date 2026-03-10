@@ -84,6 +84,18 @@ struct EnrollResponse: Codable {
     let status: String
 }
 
+struct TranscribeDiarizeResponse: Codable {
+    let segments: [TranscriptSegmentResponse]
+    let speakers: [String]
+
+    struct TranscriptSegmentResponse: Codable {
+        let speaker: String
+        let text: String
+        let start: Double
+        let end: Double
+    }
+}
+
 // MARK: - API Client
 
 actor ScribeAPI {
@@ -116,6 +128,31 @@ actor ScribeAPI {
 
     func getRecordStatus() async throws -> RecordStatusResponse {
         try await get("/record/status")
+    }
+
+    // MARK: - Transcription
+
+    func transcribeDiarize(wavPath: String) async throws -> TranscribeDiarizeResponse {
+        let audioData = try Data(contentsOf: URL(fileURLWithPath: wavPath))
+        let boundary = UUID().uuidString
+        var body = Data()
+
+        // Audio part
+        body.appendMultipart(boundary: boundary, name: "audio", filename: "recording.wav", mimeType: "audio/wav", data: audioData)
+        // Close boundary
+        body.append("--\(boundary)--\r\n".data(using: .utf8)!)
+
+        // Transcription can take a while — use a longer timeout.
+        guard let url = URL(string: baseURL + "/transcribe-diarize") else { throw ScribeAPIError.invalidURL }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        request.httpBody = body
+        request.timeoutInterval = 300  // 5 minutes for long recordings
+
+        let (data, response) = try await session.data(for: request)
+        try validateResponse(response, data: data)
+        return try decode(data)
     }
 
     // MARK: - Speakers

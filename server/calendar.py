@@ -172,6 +172,8 @@ def revoke_credentials() -> bool:
 def get_profile() -> dict:
     """Return stored profile info (name, email, picture).
 
+    If name or picture are missing, attempt to re-fetch from Google.
+
     Returns:
         {"name": str, "email": str, "picture": str | None}
     """
@@ -180,13 +182,31 @@ def get_profile() -> dict:
 
     try:
         data = json.loads(_TOKENS_FILE.read_text())
-        return {
-            "name": data.get("name", ""),
-            "email": data.get("email", ""),
-            "picture": data.get("picture") or None,
-        }
     except (json.JSONDecodeError, OSError):
         return {"name": "", "email": "", "picture": None}
+
+    # If profile info is missing, try re-fetching from Google.
+    if not data.get("name") or not data.get("picture"):
+        creds = get_credentials()
+        if creds is not None:
+            try:
+                from googleapiclient.discovery import build  # noqa: PLC0415
+
+                service = build("oauth2", "v2", credentials=creds)
+                user_info = service.userinfo().get().execute()
+                if user_info.get("name"):
+                    data["name"] = user_info["name"]
+                if user_info.get("picture"):
+                    data["picture"] = user_info["picture"]
+                _TOKENS_FILE.write_text(json.dumps(data))
+            except Exception:  # noqa: BLE001
+                pass  # Fall through with whatever we have.
+
+    return {
+        "name": data.get("name", ""),
+        "email": data.get("email", ""),
+        "picture": data.get("picture") or None,
+    }
 
 
 def get_calendar_status() -> dict:

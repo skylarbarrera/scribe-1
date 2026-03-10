@@ -4,6 +4,7 @@ struct MeetingDetail: View {
     @Binding var meeting: Meeting
     let viewModel: MeetingsViewModel
     let speakers: [String]
+    var imageForName: ((String) -> NSImage?)? = nil
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -24,19 +25,6 @@ struct MeetingDetail: View {
                 .foregroundStyle(.blue)
 
                 Spacer()
-
-                if let filePath = meeting.filePath {
-                    Button {
-                        let url = URL(fileURLWithPath: filePath)
-                        NSWorkspace.shared.activateFileViewerSelecting([url])
-                    } label: {
-                        Image(systemName: "folder")
-                            .font(.system(size: 13))
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.secondary)
-                    .help("Show in Finder")
-                }
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
@@ -66,26 +54,69 @@ struct MeetingDetail: View {
                             .padding(.horizontal, 12)
                     }
 
+                    // File path
+                    if let filePath = meeting.filePath {
+                        HStack(spacing: 6) {
+                            Image(systemName: "doc.fill")
+                                .foregroundStyle(.secondary)
+                                .font(.caption)
+                            Text(URL(fileURLWithPath: filePath).lastPathComponent)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                            Spacer()
+                            Button {
+                                let url = URL(fileURLWithPath: filePath)
+                                NSWorkspace.shared.activateFileViewerSelecting([url])
+                            } label: {
+                                Text("Show in Finder")
+                                    .font(.caption2)
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.mini)
+                        }
+                        .padding(.horizontal, 12)
+                    }
+
                     Divider()
 
                     // Transcript
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Transcript")
-                            .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 12)
+                    if meeting.segments.isEmpty {
+                        VStack(spacing: 10) {
+                            Image(systemName: "text.bubble")
+                                .font(.title2)
+                                .foregroundStyle(.secondary)
+                            Text("No Transcript Yet")
+                                .font(.subheadline.weight(.medium))
+                            Text("Transcript will appear here once processing completes.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 24)
+                        .padding(.horizontal, 24)
+                    } else {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Transcript")
+                                .font(.subheadline.weight(.semibold))
+                                .padding(.horizontal, 12)
 
-                        ForEach(meeting.segments) { segment in
-                            SegmentRow(
-                                segment: segment,
-                                availableSpeakers: allSpeakers,
-                                onAssign: { newSpeaker in
-                                    viewModel.assignSpeaker(
-                                        in: &meeting,
-                                        segmentID: segment.id,
-                                        newSpeaker: newSpeaker
-                                    )
-                                }
-                            )
+                            ForEach(meeting.segments) { segment in
+                                SegmentRow(
+                                    segment: segment,
+                                    availableSpeakers: allSpeakers,
+                                    imageForName: imageForName,
+                                    onAssign: { newSpeaker in
+                                        viewModel.assignSpeaker(
+                                            in: &meeting,
+                                            segmentID: segment.id,
+                                            newSpeaker: newSpeaker
+                                        )
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -124,11 +155,12 @@ struct MeetingDetail: View {
 struct SegmentRow: View {
     let segment: Meeting.TranscriptSegment
     let availableSpeakers: [String]
+    var imageForName: ((String) -> NSImage?)? = nil
     let onAssign: (String) -> Void
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            AvatarView(name: segment.speaker, size: 24)
+            AvatarView(name: segment.speaker, size: 24, image: imageForName?(segment.speaker))
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
@@ -174,7 +206,13 @@ struct SegmentRow: View {
 }
 
 #Preview {
-    @Previewable @State var meeting = Meeting.mockMeetings[2]
+    @Previewable @State var meeting = Meeting(
+        title: "Test Recording",
+        date: Date(),
+        duration: 120,
+        speakers: ["Alice"],
+        filePath: NSHomeDirectory() + "/Documents/Scribe/test.wav"
+    )
     NavigationStack {
         MeetingDetail(
             meeting: $meeting,

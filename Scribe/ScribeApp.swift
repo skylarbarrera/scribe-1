@@ -11,12 +11,28 @@ struct ScribeApp: App {
     }
 }
 
+// MARK: - Tray Icon State
+
+enum TrayIconState {
+    case idle
+    case listening   // recording — ear wiggle animation
+    case writing     // transcribing — eye scan animation
+}
+
 // MARK: - AppDelegate
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem!
     private var popover: NSPopover!
     private let state = AppState()
+
+    // Animation
+    private var animationTimer: Timer?
+    private var animationFrameIndex = 0
+    private var currentTrayState: TrayIconState = .idle
+
+    private let listeningFrames = ["ListeningFrame1", "ListeningFrame2", "ListeningFrame3"]
+    private let writingFrames = ["WritingFrame1", "WritingFrame2", "WritingFrame3"]
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Hide dock icon (belt + suspenders with Info.plist LSUIElement).
@@ -33,14 +49,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         guard let button = statusItem.button else { return }
 
-        updateTrayIcon(recording: false)
+        setTrayIcon(state: .idle)
         button.action = #selector(togglePopover)
         button.target = self
 
-        // Observe recording state to swap tray icon.
+        // Observe state changes to swap tray icon + animation.
         state.onRecordingChanged = { [weak self] recording in
             DispatchQueue.main.async {
-                self?.updateTrayIcon(recording: recording)
+                if recording {
+                    self?.setTrayIcon(state: .listening)
+                } else if self?.state.transcribing == true {
+                    self?.setTrayIcon(state: .writing)
+                } else {
+                    self?.setTrayIcon(state: .idle)
+                }
+                self?.rebuildMenu()
+            }
+        }
+
+        state.onTrayStateChanged = { [weak self] in
+            DispatchQueue.main.async {
+                if self?.state.recording == true {
+                    self?.setTrayIcon(state: .listening)
+                } else if self?.state.transcribing == true {
+                    self?.setTrayIcon(state: .writing)
+                } else {
+                    self?.setTrayIcon(state: .idle)
+                }
                 self?.rebuildMenu()
             }
         }
@@ -48,17 +83,60 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         rebuildMenu()
     }
 
-    private func updateTrayIcon(recording: Bool) {
+    // MARK: - Tray Icon Animation
+
+    private func setTrayIcon(state newState: TrayIconState) {
+        currentTrayState = newState
+        animationTimer?.invalidate()
+        animationTimer = nil
+        animationFrameIndex = 0
+
+        switch newState {
+        case .idle:
+            applyStaticIcon(named: "TrayIcon")
+
+        case .listening:
+            // Show first frame immediately, then animate.
+            applyAnimationFrame(from: listeningFrames)
+            animationTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
+                self?.advanceFrame()
+            }
+
+        case .writing:
+            applyAnimationFrame(from: writingFrames)
+            animationTimer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] _ in
+                self?.advanceFrame()
+            }
+        }
+    }
+
+    private func advanceFrame() {
+        let frames: [String]
+        switch currentTrayState {
+        case .idle: return
+        case .listening: frames = listeningFrames
+        case .writing: frames = writingFrames
+        }
+
+        animationFrameIndex = (animationFrameIndex + 1) % frames.count
+        applyAnimationFrame(from: frames)
+    }
+
+    private func applyAnimationFrame(from frames: [String]) {
+        guard animationFrameIndex < frames.count else { return }
+        applyStaticIcon(named: frames[animationFrameIndex])
+    }
+
+    private func applyStaticIcon(named imageName: String) {
         guard let button = statusItem.button else { return }
-        let imageName = recording ? "TrayIconRecording" : "TrayIcon"
         if let img = NSImage(named: imageName) {
             img.isTemplate = true
-            img.size = NSSize(width: 18, height: 18)
+            img.size = NSSize(width: 22, height: 22)
             button.image = img
         } else {
             // Fallback: SF Symbol
             button.image = NSImage(
-                systemSymbolName: recording ? "record.circle.fill" : "waveform",
+                systemSymbolName: "waveform",
                 accessibilityDescription: "Scribe"
             )
         }
@@ -73,6 +151,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let stop = NSMenuItem(title: "Stop Recording", action: #selector(stopRecording), keyEquivalent: "")
             stop.target = self
             menu.addItem(stop)
+        } else if state.transcribing {
+            let item = NSMenuItem(title: "Transcribing...", action: nil, keyEquivalent: "")
+            item.isEnabled = false
+            menu.addItem(item)
         } else {
             let start = NSMenuItem(title: "Start Recording", action: #selector(startRecording), keyEquivalent: "")
             start.target = self
@@ -163,12 +245,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             return event
         }
-    }
-
-    // Right-click shows the menu.
-    func statusItemRightClick() {
-        rebuildMenu()
-        statusItem.menu = statusItem.menu // triggers display
-        statusItem.button?.performClick(nil)
     }
 }

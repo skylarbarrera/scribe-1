@@ -3,21 +3,37 @@ import SwiftUI
 struct VoicesTab: View {
     @Environment(AppState.self) private var state
     @State private var viewModel = VoicesViewModel()
-    @State private var showEnrollSheet = false
 
     var body: some View {
         VStack(spacing: 0) {
             // Speaker list
-            if state.speakers.isEmpty && !showEnrollSheet {
+            if state.speakers.isEmpty {
                 emptyState
             } else {
                 ScrollView {
                     LazyVStack(spacing: 0) {
-                        ForEach(state.speakers) { speaker in
-                            SpeakerRow(speaker: speaker) {
-                                Task { await state.deleteSpeaker(name: speaker.name) }
+                        // Show user's own voice first if enrolled
+                        if let ownSpeaker = ownVoice {
+                            SpeakerRow(
+                                speaker: ownSpeaker,
+                                isOwnVoice: true,
+                                onDelete: nil
+                            )
+                            if otherSpeakers.count > 0 {
+                                Divider()
+                                    .padding(.leading, 52)
                             }
-                            if speaker.id != state.speakers.last?.id {
+                        }
+
+                        ForEach(Array(otherSpeakers.enumerated()), id: \.element.id) { idx, speaker in
+                            SpeakerRow(
+                                speaker: speaker,
+                                isOwnVoice: false,
+                                onDelete: {
+                                    Task { await state.deleteSpeaker(name: speaker.name) }
+                                }
+                            )
+                            if idx < otherSpeakers.count - 1 {
                                 Divider()
                                     .padding(.leading, 52)
                             }
@@ -35,6 +51,16 @@ struct VoicesTab: View {
         .task {
             await state.refreshSpeakers()
         }
+    }
+
+    /// The signed-in user's own voice profile, if enrolled.
+    private var ownVoice: Speaker? {
+        state.speakers.first { state.isCurrentUser(email: $0.email) }
+    }
+
+    /// All speakers except the user's own voice.
+    private var otherSpeakers: [Speaker] {
+        state.speakers.filter { !state.isCurrentUser(email: $0.email) }
     }
 
     // MARK: - Empty State
@@ -131,7 +157,8 @@ struct VoicesTab: View {
 
 struct SpeakerRow: View {
     let speaker: Speaker
-    let onDelete: () -> Void
+    let isOwnVoice: Bool
+    let onDelete: (() -> Void)?
 
     @State private var showDeleteConfirm = false
 
@@ -140,8 +167,18 @@ struct SpeakerRow: View {
             AvatarView(name: speaker.name, size: 32)
 
             VStack(alignment: .leading, spacing: 1) {
-                Text(speaker.name)
-                    .font(.subheadline.weight(.medium))
+                HStack(spacing: 6) {
+                    Text(speaker.name)
+                        .font(.subheadline.weight(.medium))
+                    if isOwnVoice {
+                        Text("Your Voice")
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 1)
+                            .background(.blue, in: Capsule())
+                    }
+                }
                 if let email = speaker.email {
                     Text(email)
                         .font(.caption)
@@ -154,14 +191,16 @@ struct SpeakerRow: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
         .contextMenu {
-            Button(role: .destructive) {
-                showDeleteConfirm = true
-            } label: {
-                Label("Delete", systemImage: "trash")
+            if !isOwnVoice, onDelete != nil {
+                Button(role: .destructive) {
+                    showDeleteConfirm = true
+                } label: {
+                    Label("Delete", systemImage: "trash")
+                }
             }
         }
         .confirmationDialog("Delete \(speaker.name)?", isPresented: $showDeleteConfirm) {
-            Button("Delete", role: .destructive, action: onDelete)
+            Button("Delete", role: .destructive) { onDelete?() }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("This will remove the voice profile for \(speaker.name).")

@@ -8,6 +8,7 @@ struct Meeting: Identifiable, Codable {
     var speakers: [String]
     var segments: [TranscriptSegment]
     var hasUnknownSpeakers: Bool
+    var filePath: String?
 
     struct TranscriptSegment: Identifiable, Codable {
         let id: UUID
@@ -32,7 +33,8 @@ struct Meeting: Identifiable, Codable {
         duration: TimeInterval,
         speakers: [String],
         segments: [TranscriptSegment] = [],
-        hasUnknownSpeakers: Bool = false
+        hasUnknownSpeakers: Bool = false,
+        filePath: String? = nil
     ) {
         self.id = id
         self.title = title
@@ -41,6 +43,7 @@ struct Meeting: Identifiable, Codable {
         self.speakers = speakers
         self.segments = segments
         self.hasUnknownSpeakers = hasUnknownSpeakers
+        self.filePath = filePath
     }
 }
 
@@ -62,7 +65,8 @@ extension Meeting {
                     .init(speaker: "Charlie", text: "Nice. I'm still working on the frontend components.", start: 8.2, end: 12.0),
                     .init(speaker: "Alice", text: "How's the timeline looking?", start: 12.0, end: 14.1),
                     .init(speaker: "Charlie", text: "Should be done by end of day.", start: 14.1, end: 16.5),
-                ]
+                ],
+                filePath: NSHomeDirectory() + "/Documents/Scribe/weekly-standup.wav"
             ),
             Meeting(
                 title: "Design Review",

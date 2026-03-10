@@ -16,6 +16,7 @@ final class AppState {
     var calendarEmail: String?
     var profileName: String?
     var profilePicture: String?
+    var profileImage: NSImage?
 
     // Speakers
     var speakers: [Speaker] = []
@@ -34,8 +35,19 @@ final class AppState {
     private var healthTimer: Timer?
     private var recordingTimer: Timer?
 
+    /// Whether a given speaker email matches the signed-in user.
+    func isCurrentUser(email: String?) -> Bool {
+        guard let userEmail = calendarEmail, let speakerEmail = email else { return false }
+        return userEmail.lowercased() == speakerEmail.lowercased()
+    }
+
     init() {
         startHealthPolling()
+        // Eagerly load calendar profile + speakers on launch.
+        Task {
+            await refreshCalendarStatus()
+            await refreshSpeakers()
+        }
     }
 
     deinit {
@@ -155,8 +167,24 @@ final class AppState {
             profileName = profile.name.isEmpty ? nil : profile.name
             profilePicture = profile.picture
             calendarEmail = profile.email.isEmpty ? calendarEmail : profile.email
+            // Fetch the actual image data (AsyncImage is unreliable outside sandbox).
+            await loadProfileImage()
         } catch {
             // Keep existing profile on error.
+        }
+    }
+
+    @MainActor
+    private func loadProfileImage() async {
+        guard let urlString = profilePicture, let url = URL(string: urlString) else {
+            profileImage = nil
+            return
+        }
+        do {
+            let (data, _) = try await URLSession.shared.data(from: url)
+            profileImage = NSImage(data: data)
+        } catch {
+            profileImage = nil
         }
     }
 
@@ -182,6 +210,7 @@ final class AppState {
             calendarEmail = nil
             profileName = nil
             profilePicture = nil
+            profileImage = nil
         } catch {
             // Error handled silently.
         }

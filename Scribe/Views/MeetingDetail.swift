@@ -4,57 +4,95 @@ struct MeetingDetail: View {
     @Binding var meeting: Meeting
     let viewModel: MeetingsViewModel
     let speakers: [String]
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                // Header
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(meeting.title)
-                        .font(.headline)
-
-                    HStack(spacing: 8) {
-                        Text(meeting.date.formatted(date: .abbreviated, time: .shortened))
-                        Text("·")
-                        Text(viewModel.formattedDuration(meeting.duration))
+        VStack(spacing: 0) {
+            // Custom back bar
+            HStack(spacing: 6) {
+                Button {
+                    dismiss()
+                } label: {
+                    HStack(spacing: 2) {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 14, weight: .semibold))
+                        Text("Back")
+                            .font(.subheadline)
                     }
-                    .font(.caption)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.blue)
+
+                Spacer()
+
+                if let filePath = meeting.filePath {
+                    Button {
+                        let url = URL(fileURLWithPath: filePath)
+                        NSWorkspace.shared.activateFileViewerSelecting([url])
+                    } label: {
+                        Image(systemName: "folder")
+                            .font(.system(size: 13))
+                    }
+                    .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
-                }
-                .padding(.horizontal, 12)
-
-                // Unknown speakers callout
-                if meeting.hasUnknownSpeakers {
-                    unknownSpeakersCallout
-                        .padding(.horizontal, 12)
-                }
-
-                Divider()
-
-                // Transcript
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Transcript")
-                        .font(.subheadline.weight(.semibold))
-                        .padding(.horizontal, 12)
-
-                    ForEach(meeting.segments) { segment in
-                        SegmentRow(
-                            segment: segment,
-                            availableSpeakers: allSpeakers,
-                            onAssign: { newSpeaker in
-                                viewModel.assignSpeaker(
-                                    in: &meeting,
-                                    segmentID: segment.id,
-                                    newSpeaker: newSpeaker
-                                )
-                            }
-                        )
-                    }
+                    .help("Show in Finder")
                 }
             }
-            .padding(.vertical, 8)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+
+            Divider()
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    // Header
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(meeting.title)
+                            .font(.headline)
+
+                        HStack(spacing: 8) {
+                            Text(meeting.date.formatted(date: .abbreviated, time: .shortened))
+                            Text("·")
+                            Text(viewModel.formattedDuration(meeting.duration))
+                        }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    }
+                    .padding(.horizontal, 12)
+
+                    // Unknown speakers callout
+                    if meeting.hasUnknownSpeakers {
+                        unknownSpeakersCallout
+                            .padding(.horizontal, 12)
+                    }
+
+                    Divider()
+
+                    // Transcript
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Transcript")
+                            .font(.subheadline.weight(.semibold))
+                            .padding(.horizontal, 12)
+
+                        ForEach(meeting.segments) { segment in
+                            SegmentRow(
+                                segment: segment,
+                                availableSpeakers: allSpeakers,
+                                onAssign: { newSpeaker in
+                                    viewModel.assignSpeaker(
+                                        in: &meeting,
+                                        segmentID: segment.id,
+                                        newSpeaker: newSpeaker
+                                    )
+                                }
+                            )
+                        }
+                    }
+                }
+                .padding(.vertical, 8)
+            }
         }
-        .navigationTitle(meeting.title)
+        .navigationBarBackButtonHidden(true)
     }
 
     private var allSpeakers: [String] {

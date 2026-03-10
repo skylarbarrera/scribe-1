@@ -29,8 +29,8 @@ struct AccountTab: View {
             .padding(.horizontal, 12)
         }
         .task {
+            // Refresh in case data changed while on another tab.
             await state.refreshCalendarStatus()
-            await state.refreshSpeakers()
         }
     }
 
@@ -38,18 +38,12 @@ struct AccountTab: View {
 
     private var profileHeader: some View {
         VStack(spacing: 8) {
-            if let pictureURL = state.profilePicture, let url = URL(string: pictureURL) {
-                AsyncImage(url: url) { image in
-                    image
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                } placeholder: {
-                    Image(systemName: "person.circle.fill")
-                        .resizable()
-                        .foregroundStyle(.secondary)
-                }
-                .frame(width: 56, height: 56)
-                .clipShape(Circle())
+            if let nsImage = state.profileImage {
+                Image(nsImage: nsImage)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: 56, height: 56)
+                    .clipShape(Circle())
             } else {
                 Image(systemName: "person.circle.fill")
                     .resizable()

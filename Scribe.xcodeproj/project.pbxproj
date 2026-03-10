@@ -177,6 +177,34 @@
 			path = Utilities;
 			sourceTree = "<group>";
 		};
+		E100000009 /* Environment */ = {
+			isa = PBXGroup;
+			children = (
+				B100000034 /* SkeletonPhase.swift */,
+			);
+			path = Environment;
+			sourceTree = "<group>";
+		};
+		E100000010 /* Modifiers */ = {
+			isa = PBXGroup;
+			children = (
+				B100000035 /* HoverHighlight.swift */,
+				B100000036 /* PressableButton.swift */,
+				B100000037 /* PulseModifier.swift */,
+			);
+			path = Modifiers;
+			sourceTree = "<group>";
+		};
+		E100000011 /* Skeletons */ = {
+			isa = PBXGroup;
+			children = (
+				B100000038 /* AccountTabSkeleton.swift */,
+				B100000039 /* MeetingsTabSkeleton.swift */,
+				B100000040 /* VoicesTabSkeleton.swift */,
+			);
+			path = Skeletons;
+			sourceTree = "<group>";
+		};
 		E100000099 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -272,6 +300,17 @@
 				A100000016 /* StatusBadge.swift in Sources */,
 				A100000017 /* AudioRecorder.swift in Sources */,
 				A100000018 /* AvatarColor.swift in Sources */,
+				A100000030 /* AnimatedNumber.swift in Sources */,
+				A100000031 /* FadingScrollView.swift in Sources */,
+				A100000032 /* ListDivider.swift in Sources */,
+				A100000033 /* SkeletonRect.swift in Sources */,
+				A100000034 /* SkeletonPhase.swift in Sources */,
+				A100000035 /* HoverHighlight.swift in Sources */,
+				A100000036 /* PressableButton.swift in Sources */,
+				A100000037 /* PulseModifier.swift in Sources */,
+				A100000038 /* MeetingsTabSkeleton.swift in Sources */,
+				A100000039 /* VoicesTabSkeleton.swift in Sources */,
+				A100000040 /* AccountTabSkeleton.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

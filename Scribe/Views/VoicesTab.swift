@@ -109,7 +109,7 @@ struct VoicesTab: View {
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
-                .tint(viewModel.recorder.isRecording ? Color(nsColor: .systemRed) : .accentColor)
+                .tint(viewModel.recorder.isRecording ? Color(nsColor: .systemRed) : Color.accentColor)
                 .buttonStyle(PressableButton())
 
                 // Enroll button
@@ -175,7 +175,7 @@ struct SpeakerRow: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 1)
-                            .background(.accentColor, in: Capsule())
+                            .background(Color.accentColor, in: Capsule())
                     }
                 }
                 if let email = speaker.email {

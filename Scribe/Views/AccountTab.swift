@@ -178,7 +178,7 @@ struct AccountTab: View {
     private var yourVoicePrompt: some View {
         HStack(spacing: 8) {
             Image(systemName: "mic.badge.plus")
-                .foregroundStyle(.accentColor)
+                .foregroundStyle(Color.accentColor)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Enroll Your Voice")
                     .font(.caption.weight(.semibold))
@@ -189,7 +189,7 @@ struct AccountTab: View {
         }
         .padding(8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+        .background(Color.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
     }
 
     // MARK: - Helpers

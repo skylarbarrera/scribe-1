@@ -22,7 +22,7 @@ struct MeetingDetail: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(.accentColor)
+                .foregroundStyle(Color.accentColor)
 
                 Spacer()
             }

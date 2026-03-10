@@ -20,8 +20,7 @@ struct VoicesTab: View {
                                 onDelete: nil
                             )
                             if otherSpeakers.count > 0 {
-                                Divider()
-                                    .padding(.leading, 52)
+                                ListDivider()
                             }
                         }
 
@@ -34,8 +33,7 @@ struct VoicesTab: View {
                                 }
                             )
                             if idx < otherSpeakers.count - 1 {
-                                Divider()
-                                    .padding(.leading, 52)
+                                ListDivider()
                             }
                         }
                     }
@@ -68,11 +66,11 @@ struct VoicesTab: View {
     private var emptyState: some View {
         VStack(spacing: 12) {
             Image(systemName: "person.wave.2")
-                .font(.largeTitle)
+                .font(.title2)
                 .foregroundStyle(.secondary)
             Text("No Voices Enrolled")
                 .font(.headline)
-            Text("Enroll voices below so Scribe can identify speakers in meetings.")
+            Text("Teach Whisker your voice. It takes 10 seconds and makes transcripts way better.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -111,7 +109,8 @@ struct VoicesTab: View {
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
-                .tint(viewModel.recorder.isRecording ? .red : .accentColor)
+                .tint(viewModel.recorder.isRecording ? Color(nsColor: .systemRed) : .accentColor)
+                .buttonStyle(PressableButton())
 
                 // Enroll button
                 Button {
@@ -129,20 +128,20 @@ struct VoicesTab: View {
                     .font(.callout)
                     .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(PressableButton())
                 .disabled(viewModel.isEnrolling || viewModel.recorder.isRecording || viewModel.recorder.recordedData == nil)
             }
 
             if let error = viewModel.enrollmentError {
                 Text(error)
                     .font(.caption2)
-                    .foregroundStyle(.red)
+                    .foregroundStyle(Color(nsColor: .systemRed))
             }
 
             if viewModel.enrollmentSuccess {
                 Text("Voice enrolled successfully!")
                     .font(.caption2)
-                    .foregroundStyle(.green)
+                    .foregroundStyle(Color(nsColor: .systemGreen))
             }
         }
     }
@@ -176,7 +175,7 @@ struct SpeakerRow: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 1)
-                            .background(.blue, in: Capsule())
+                            .background(.accentColor, in: Capsule())
                     }
                 }
                 if let email = speaker.email {
@@ -190,6 +189,7 @@ struct SpeakerRow: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
+        .hoverHighlight()
         .contextMenu {
             if !isOwnVoice, onDelete != nil {
                 Button(role: .destructive) {

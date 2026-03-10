@@ -26,6 +26,17 @@
 		A100000017 /* AudioRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000017; };
 		A100000018 /* AvatarColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000018; };
 		A100000019 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B100000019; };
+		A100000030 /* AnimatedNumber.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000030; };
+		A100000031 /* FadingScrollView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000031; };
+		A100000032 /* ListDivider.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000032; };
+		A100000033 /* SkeletonRect.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000033; };
+		A100000034 /* SkeletonPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000034; };
+		A100000035 /* HoverHighlight.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000035; };
+		A100000036 /* PressableButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000036; };
+		A100000037 /* PulseModifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000037; };
+		A100000038 /* AccountTabSkeleton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000038; };
+		A100000039 /* MeetingsTabSkeleton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000039; };
+		A100000040 /* VoicesTabSkeleton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000040; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -50,6 +61,17 @@
 		B100000019 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B100000020 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B100000021 /* Scribe.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Scribe.entitlements; sourceTree = "<group>"; };
+		B100000030 /* AnimatedNumber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimatedNumber.swift; sourceTree = "<group>"; };
+		B100000031 /* FadingScrollView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FadingScrollView.swift; sourceTree = "<group>"; };
+		B100000032 /* ListDivider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListDivider.swift; sourceTree = "<group>"; };
+		B100000033 /* SkeletonRect.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkeletonRect.swift; sourceTree = "<group>"; };
+		B100000034 /* SkeletonPhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkeletonPhase.swift; sourceTree = "<group>"; };
+		B100000035 /* HoverHighlight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoverHighlight.swift; sourceTree = "<group>"; };
+		B100000036 /* PressableButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PressableButton.swift; sourceTree = "<group>"; };
+		B100000037 /* PulseModifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PulseModifier.swift; sourceTree = "<group>"; };
+		B100000038 /* AccountTabSkeleton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountTabSkeleton.swift; sourceTree = "<group>"; };
+		B100000039 /* MeetingsTabSkeleton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingsTabSkeleton.swift; sourceTree = "<group>"; };
+		B100000040 /* VoicesTabSkeleton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoicesTabSkeleton.swift; sourceTree = "<group>"; };
 		C100000001 /* Scribe.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Scribe.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -84,6 +106,9 @@
 				E100000005 /* Views */,
 				E100000006 /* ViewModels */,
 				E100000007 /* Components */,
+				E100000009 /* Environment */,
+				E100000010 /* Modifiers */,
+				E100000011 /* Skeletons */,
 				E100000008 /* Utilities */,
 			);
 			path = Scribe;
@@ -135,6 +160,10 @@
 				B100000014 /* AvatarView.swift */,
 				B100000015 /* StatBox.swift */,
 				B100000016 /* StatusBadge.swift */,
+				B100000030 /* AnimatedNumber.swift */,
+				B100000031 /* FadingScrollView.swift */,
+				B100000032 /* ListDivider.swift */,
+				B100000033 /* SkeletonRect.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";

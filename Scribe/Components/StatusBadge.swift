@@ -6,9 +6,9 @@ struct StatusBadge: View {
     var body: some View {
         HStack(spacing: 6) {
             Circle()
-                .fill(online ? .green : .red)
+                .fill(online ? Color(nsColor: .systemGreen) : Color(nsColor: .systemRed))
                 .frame(width: 8, height: 8)
-            Text(online ? "Server Online" : "Server Offline")
+            Text(online ? "Online" : "Offline")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -21,13 +21,12 @@ struct RecordingBadge: View {
     var body: some View {
         HStack(spacing: 6) {
             Circle()
-                .fill(.red)
+                .fill(Color(nsColor: .systemRed))
                 .frame(width: 8, height: 8)
-                .opacity(elapsed.truncatingRemainder(dividingBy: 2) < 1 ? 1 : 0.3)
-                .animation(.easeInOut(duration: 0.5), value: elapsed)
+                .modifier(PulseModifier())
             Text("Recording \(formattedTime)")
                 .font(.caption.monospacedDigit())
-                .foregroundStyle(.red)
+                .foregroundStyle(Color(nsColor: .systemRed))
         }
     }
 

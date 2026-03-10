@@ -137,7 +137,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // Fallback: SF Symbol
             button.image = NSImage(
                 systemSymbolName: "waveform",
-                accessibilityDescription: "Scribe"
+                accessibilityDescription: "Whisker"
             )
         }
     }
@@ -164,13 +164,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         menu.addItem(.separator())
 
-        let toggle = NSMenuItem(title: "Show Scribe", action: #selector(togglePopover), keyEquivalent: "")
+        let toggle = NSMenuItem(title: "Show Whisker", action: #selector(togglePopover), keyEquivalent: "")
         toggle.target = self
         menu.addItem(toggle)
 
         menu.addItem(.separator())
 
-        let quit = NSMenuItem(title: "Quit Scribe", action: #selector(quitApp), keyEquivalent: "q")
+        let quit = NSMenuItem(title: "Quit Whisker", action: #selector(quitApp), keyEquivalent: "q")
         quit.target = self
         menu.addItem(quit)
 

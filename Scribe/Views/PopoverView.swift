@@ -12,11 +12,20 @@ enum Tab: String, CaseIterable {
         case .account: "person.circle"
         }
     }
+
+    var filledIcon: String {
+        switch self {
+        case .meetings: "list.bullet.rectangle.fill"
+        case .voices: "waveform"
+        case .account: "person.circle.fill"
+        }
+    }
 }
 
 struct PopoverView: View {
     @Environment(AppState.self) private var state
     @State private var selectedTab: Tab = .meetings
+    @Namespace private var tabIndicator
 
     var body: some View {
         VStack(spacing: 0) {
@@ -26,7 +35,9 @@ struct PopoverView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 4)
 
-            Divider()
+            Rectangle()
+                .fill(.linearGradient(colors: [.primary.opacity(0.06), .clear], startPoint: .top, endPoint: .bottom))
+                .frame(height: 3)
 
             // Tab content
             Group {
@@ -40,6 +51,8 @@ struct PopoverView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .transition(.opacity.combined(with: .offset(y: 4)))
+            .animation(.easeOut(duration: 0.2), value: selectedTab)
 
             Divider()
 
@@ -48,6 +61,7 @@ struct PopoverView: View {
         }
         .frame(width: 320, height: 480)
         .background(.ultraThinMaterial)
+        .modifier(SkeletonPhaseProvider())
     }
 
     // MARK: - Header
@@ -93,7 +107,7 @@ struct PopoverView: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(.red, in: Capsule())
+                    .background(Color(nsColor: .systemRed), in: Capsule())
                 }
                 .buttonStyle(.plain)
             } else if state.transcribing {
@@ -119,7 +133,7 @@ struct PopoverView: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(.red, in: Capsule())
+                    .background(Color(nsColor: .systemRed), in: Capsule())
                 }
                 .buttonStyle(.plain)
                 .disabled(!state.serverOnline)
@@ -139,7 +153,7 @@ struct PopoverView: View {
                     }
                 } label: {
                     VStack(spacing: 3) {
-                        Image(systemName: tab.icon)
+                        Image(systemName: selectedTab == tab ? tab.filledIcon : tab.icon)
                             .font(.system(size: 18))
                         Text(tab.rawValue)
                             .font(.caption2)
@@ -147,8 +161,17 @@ struct PopoverView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .contentShape(Rectangle())
                     .foregroundStyle(selectedTab == tab ? .white : .white.opacity(0.5))
+                    .background(alignment: .bottom) {
+                        if selectedTab == tab {
+                            Capsule()
+                                .fill(.white)
+                                .frame(width: 24, height: 3)
+                                .offset(y: -2)
+                                .matchedGeometryEffect(id: "tabIndicator", in: tabIndicator)
+                        }
+                    }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressableButton())
             }
         }
         .frame(height: 44)

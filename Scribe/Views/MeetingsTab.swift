@@ -7,21 +7,21 @@ struct MeetingsTab: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
+            FadingScrollView {
                 LazyVStack(spacing: 0) {
                     if state.meetings.isEmpty {
                         emptyState
                     } else {
                         ForEach(state.meetings) { meeting in
                             MeetingRow(meeting: meeting, viewModel: viewModel, imageForName: state.avatarImage)
+                                .hoverHighlight()
                                 .contentShape(Rectangle())
                                 .onTapGesture {
                                     path.append(meeting.id)
                                 }
 
                             if meeting.id != state.meetings.last?.id {
-                                Divider()
-                                    .padding(.leading, 52)
+                                ListDivider()
                             }
                         }
                     }
@@ -43,12 +43,12 @@ struct MeetingsTab: View {
 
     private var emptyState: some View {
         VStack(spacing: 12) {
-            Image(systemName: "waveform.slash")
-                .font(.largeTitle)
+            Image(systemName: "mic.badge.plus")
+                .font(.title2)
                 .foregroundStyle(.secondary)
             Text("No Meetings Yet")
                 .font(.headline)
-            Text("Start recording to capture your first meeting.")
+            Text("Hit record during your next call — Whisker handles the rest.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -87,7 +87,7 @@ struct MeetingRow: View {
 
             if meeting.hasUnknownSpeakers {
                 Image(systemName: "exclamationmark.circle.fill")
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Color(nsColor: .systemOrange))
                     .font(.caption)
             }
 

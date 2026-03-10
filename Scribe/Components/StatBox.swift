@@ -8,10 +8,15 @@ struct StatBox: View {
     var body: some View {
         VStack(spacing: 4) {
             Image(systemName: icon)
-                .font(.title3)
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
-            Text(value)
-                .font(.title2.bold())
+            if let intValue = Int(value) {
+                AnimatedNumber(value: intValue)
+                    .font(.title2.bold().monospacedDigit())
+            } else {
+                Text(value)
+                    .font(.title2.bold())
+            }
             Text(title)
                 .font(.caption)
                 .foregroundStyle(.secondary)

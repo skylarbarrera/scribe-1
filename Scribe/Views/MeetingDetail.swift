@@ -22,7 +22,7 @@ struct MeetingDetail: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(.blue)
+                .foregroundStyle(.accentColor)
 
                 Spacer()
             }
@@ -31,7 +31,7 @@ struct MeetingDetail: View {
 
             Divider()
 
-            ScrollView {
+            FadingScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     // Header
                     VStack(alignment: .leading, spacing: 4) {
@@ -79,7 +79,7 @@ struct MeetingDetail: View {
                         .padding(.horizontal, 12)
                     }
 
-                    Divider()
+                    ListDivider(leadingInset: 0)
 
                     // Transcript
                     if meeting.segments.isEmpty {
@@ -135,7 +135,7 @@ struct MeetingDetail: View {
     private var unknownSpeakersCallout: some View {
         HStack(spacing: 8) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(.orange)
+                .foregroundStyle(Color(nsColor: .systemOrange))
             VStack(alignment: .leading, spacing: 2) {
                 Text("Unknown Speakers")
                     .font(.caption.weight(.semibold))
@@ -146,7 +146,7 @@ struct MeetingDetail: View {
         }
         .padding(8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.orange.opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
+        .background(Color(nsColor: .systemOrange).opacity(0.1), in: RoundedRectangle(cornerRadius: 8))
     }
 }
 

@@ -106,7 +106,7 @@ struct AccountTab: View {
                 Button("Change") {
                     viewModel.chooseSaveLocation(state: state)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(PressableButton())
                 .controlSize(.small)
             }
         }
@@ -122,7 +122,7 @@ struct AccountTab: View {
             if state.calendarConnected {
                 HStack {
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
+                        .foregroundStyle(Color(nsColor: .systemGreen))
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Connected")
                             .font(.callout)
@@ -138,9 +138,9 @@ struct AccountTab: View {
                     Button("Disconnect") {
                         Task { await state.disconnectCalendar() }
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(PressableButton())
                     .controlSize(.small)
-                    .tint(.red)
+                    .tint(Color(nsColor: .systemRed))
                 }
             } else {
                 HStack {
@@ -157,7 +157,7 @@ struct AccountTab: View {
                     Button("Connect") {
                         Task { await state.startOAuthFlow() }
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(PressableButton())
                     .controlSize(.small)
                     .disabled(!state.serverOnline)
                 }
@@ -178,18 +178,18 @@ struct AccountTab: View {
     private var yourVoicePrompt: some View {
         HStack(spacing: 8) {
             Image(systemName: "mic.badge.plus")
-                .foregroundStyle(.blue)
+                .foregroundStyle(.accentColor)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Enroll Your Voice")
                     .font(.caption.weight(.semibold))
-                Text("Go to Voices tab to enroll so Scribe can identify you in meetings.")
+                Text("Go to Voices tab to enroll so Whisker can identify you in meetings.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
         }
         .padding(8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.blue.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
+        .background(.accentColor.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
     }
 
     // MARK: - Helpers

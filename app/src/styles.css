@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme {
+  /* Surface colors */
+  --color-surface-popover: rgba(30, 30, 30, 0.78);
+  --color-surface-panel: rgba(255, 255, 255, 0.06);
+  --color-surface-elevated: rgba(255, 255, 255, 0.08);
+  --color-surface-hover: rgba(255, 255, 255, 0.08);
+  --color-surface-active: rgba(255, 255, 255, 0.12);
+  --color-surface-selected: rgba(255, 255, 255, 0.14);
+
+  /* Text hierarchy */
+  --color-text-primary: rgba(255, 255, 255, 0.95);
+  --color-text-secondary: rgba(255, 255, 255, 0.55);
+  --color-text-tertiary: rgba(255, 255, 255, 0.35);
+
+  /* Accent palette */
+  --color-accent: #4A9EFF;
+  --color-accent-hover: #5AABFF;
+  --color-accent-muted: rgba(74, 158, 255, 0.15);
+
+  /* Avatar colors */
+  --color-avatar-1: #5E8CFF;
+  --color-avatar-2: #FF6B8A;
+  --color-avatar-3: #45D4AA;
+  --color-avatar-4: #FFB84D;
+  --color-avatar-5: #A78BFA;
+  --color-avatar-6: #F472B6;
+
+  /* Borders */
+  --color-border-default: rgba(255, 255, 255, 0.08);
+  --color-border-subtle: rgba(255, 255, 255, 0.05);
+  --color-border-accent: rgba(74, 158, 255, 0.3);
+
+  /* Status */
+  --color-status-green: #34D399;
+  --color-status-blue: #60A5FA;
+  --color-status-orange: #FBBF24;
+  --color-status-red: #F87171;
+
+  /* Destructive */
+  --color-destructive: #F87171;
+  --color-destructive-hover: #FCA5A5;
+
+  /* Radii */
+  --radius-popover: 12px;
+  --radius-panel: 10px;
+  --radius-item: 8px;
+  --radius-button: 8px;
+  --radius-avatar: 50%;
+  --radius-badge: 6px;
+  --radius-control: 8px;
+
+  /* Shadows */
+  --shadow-popover: 0 24px 80px rgba(0, 0, 0, 0.5), 0 0 1px rgba(255, 255, 255, 0.1) inset;
+  --shadow-control-indicator: 0 1px 4px rgba(0, 0, 0, 0.3);
+  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.1);
+
+  /* Sizes */
+  --size-avatar-sm: 28px;
+  --size-avatar-lg: 64px;
+  --size-control-height: 32px;
+  --size-button-sm: 28px;
+  --size-button-full: 36px;
+}
+
+@layer utilities {
+  .glass {
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    backdrop-filter: blur(40px) saturate(180%);
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 13px;
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  height: 100%;
+  overflow: hidden;
+}

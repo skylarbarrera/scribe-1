@@ -78,7 +78,7 @@ def _find_uvx() -> str:
 
 
 @contextmanager
-def _prepare_audio(audio_path: Path) -> Iterator[Path]:
+def prepare_audio(audio_path: Path) -> Iterator[Path]:
     """Yield a normalized WAV (16kHz mono), converting via ffmpeg."""
     ffmpeg = _find_ffmpeg()
     fd, tmp_name = tempfile.mkstemp(suffix=".wav")
@@ -382,7 +382,7 @@ def main() -> None:
         sys.exit(f"Error: audio file not found: {args.audio}")
 
     try:
-        with _prepare_audio(args.audio) as wav_path:
+        with prepare_audio(args.audio) as wav_path:
             if args.no_diarize:
                 output = _run_transcript_only(
                     wav_path,

@@ -11,6 +11,11 @@ license = "MIT"
 requires-python = ">=3.13"
 dependencies = [
     "senko @ git+https://github.com/narcotic-sh/senko.git@40250276a691489786bd20bbebffa609dbf5acb0",  # 2026-01-02
+    "sounddevice>=0.5",
+    "soundfile>=0.13",
+    "google-auth>=2.29",
+    "google-auth-oauthlib>=1.2",
+    "google-api-python-client>=2.130",
 ]
 
 [tool.hatch.metadata]
@@ -18,6 +23,7 @@ allow-direct-references = true  # required for senko git dep; remove if senko pu
 
 [project.scripts]
 scribe = "scribe:main"
+scribe-server = "server:serve"
 
 [dependency-groups]
 dev = ["pytest>=8.0", "ruff>=0.9", "ty>=0.0.14"]

@@ -18,13 +18,13 @@ from scribe import (
     _create_diarizer,
     _find_ffmpeg,
     _find_uvx,
-    _prepare_audio,
     format_json,
     format_text,
     format_transcript_json,
     format_transcript_text,
     main,
     merge,
+    prepare_audio,
     run_diarization,
     run_transcription,
 )
@@ -227,7 +227,7 @@ class TestFindUvx:
 
 @pytest.fixture
 def _mock_ffmpeg(monkeypatch):
-    """Stub out ffmpeg discovery and subprocess.run for _prepare_audio tests."""
+    """Stub out ffmpeg discovery and subprocess.run for prepare_audio tests."""
     monkeypatch.setattr("shutil.which", lambda _: "/usr/bin/ffmpeg")
     monkeypatch.setattr(
         "subprocess.run",
@@ -236,13 +236,13 @@ def _mock_ffmpeg(monkeypatch):
 
 
 class TestPrepareAudio:
-    """Tests for _prepare_audio()."""
+    """Tests for prepare_audio()."""
 
     @pytest.mark.usefixtures("_mock_ffmpeg")
     def test_wav_still_converts(self, tmp_path):
         wav = tmp_path / "test.wav"
         wav.touch()
-        with _prepare_audio(wav) as result:
+        with prepare_audio(wav) as result:
             assert result.suffix == ".wav"
             assert result != wav
 
@@ -250,7 +250,7 @@ class TestPrepareAudio:
     def test_non_wav_converts(self, tmp_path):
         mp4 = tmp_path / "test.mp4"
         mp4.touch()
-        with _prepare_audio(mp4) as result:
+        with prepare_audio(mp4) as result:
             assert result.suffix == ".wav"
             assert result != mp4
 
@@ -259,7 +259,7 @@ class TestPrepareAudio:
         mp4 = tmp_path / "test.mp4"
         mp4.touch()
         temp_path = None
-        with _prepare_audio(mp4) as result:
+        with prepare_audio(mp4) as result:
             temp_path = result
         assert not temp_path.exists()
 
@@ -272,7 +272,7 @@ class TestPrepareAudio:
             raise subprocess.CalledProcessError(1, "ffmpeg", stderr="bad codec")
 
         monkeypatch.setattr("subprocess.run", fail_run)
-        with pytest.raises(ScribeError, match="ffmpeg conversion failed"), _prepare_audio(mp4):
+        with pytest.raises(ScribeError, match="ffmpeg conversion failed"), prepare_audio(mp4):
             pass
 
 
@@ -436,7 +436,7 @@ class TestMain:
         def fake_prepare(path):
             yield path
 
-        monkeypatch.setattr("scribe._prepare_audio", fake_prepare)
+        monkeypatch.setattr("scribe.prepare_audio", fake_prepare)
         monkeypatch.setattr(
             "scribe._run_with_diarization",
             lambda *_a, **_kw: "SPEAKER_00: hello\n",
@@ -453,7 +453,7 @@ class TestMain:
         def fake_prepare(path):
             yield path
 
-        monkeypatch.setattr("scribe._prepare_audio", fake_prepare)
+        monkeypatch.setattr("scribe.prepare_audio", fake_prepare)
         monkeypatch.setattr(
             "scribe._run_transcript_only",
             lambda *_a, **_kw: "hello world\n",
@@ -473,7 +473,7 @@ class TestMain:
         def fake_prepare(path):
             yield path
 
-        monkeypatch.setattr("scribe._prepare_audio", fake_prepare)
+        monkeypatch.setattr("scribe.prepare_audio", fake_prepare)
         monkeypatch.setattr(
             "scribe._run_with_diarization",
             lambda *_a, **_kw: '{"speakers": []}\n',
@@ -495,7 +495,7 @@ class TestMain:
         def fake_prepare(path):
             yield path
 
-        monkeypatch.setattr("scribe._prepare_audio", fake_prepare)
+        monkeypatch.setattr("scribe.prepare_audio", fake_prepare)
         monkeypatch.setattr(
             "scribe._run_with_diarization",
             MagicMock(side_effect=ScribeError("diarization broke")),

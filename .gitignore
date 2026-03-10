@@ -8,3 +8,16 @@ __pycache__/
 dist/
 *.egg-info/
 /*.json
+
+# Xcode
+DerivedData/
+*.xcuserstate
+xcuserdata/
+
+# Claude / TLDR
+.claude/
+.tldr/
+.tldrignore
+
+# Credentials
+server/client_credentials.json

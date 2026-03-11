@@ -38,6 +38,7 @@
 		A100000039 /* MeetingsTabSkeleton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000039; };
 		A100000040 /* VoicesTabSkeleton.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000040; };
 		A100000041 /* StaggeredEntrance.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000041; };
+		A100000042 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000042; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -74,6 +75,7 @@
 		B100000039 /* MeetingsTabSkeleton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeetingsTabSkeleton.swift; sourceTree = "<group>"; };
 		B100000040 /* VoicesTabSkeleton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoicesTabSkeleton.swift; sourceTree = "<group>"; };
 		B100000041 /* StaggeredEntrance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StaggeredEntrance.swift; sourceTree = "<group>"; };
+		B100000042 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		C100000001 /* Scribe.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Scribe.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -142,6 +144,7 @@
 				B100000008 /* MeetingDetail.swift */,
 				B100000009 /* VoicesTab.swift */,
 				B100000010 /* AccountTab.swift */,
+				B100000042 /* OnboardingView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -315,6 +318,7 @@
 				A100000039 /* VoicesTabSkeleton.swift in Sources */,
 				A100000040 /* AccountTabSkeleton.swift in Sources */,
 				A100000041 /* StaggeredEntrance.swift in Sources */,
+				A100000042 /* OnboardingView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

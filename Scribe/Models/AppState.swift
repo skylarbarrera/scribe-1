@@ -31,6 +31,9 @@ final class AppState {
     // Account
     var accountFetched = false
 
+    // Onboarding
+    var hasCompletedOnboarding = UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
+
     // Settings
     @ObservationIgnored
     @AppStorage("savePath") var savePath: String = NSHomeDirectory() + "/Documents/Scribe"

@@ -29,41 +29,46 @@ struct PopoverView: View {
     @Namespace private var tabIndicator
 
     var body: some View {
-        VStack(spacing: 0) {
-            // Header area
-            VStack(alignment: .leading, spacing: 6) {
-                header
-                tabBar
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 12)
-
-            // Separator between header and content
-            Rectangle()
-                .fill(.separator.opacity(0.5))
-                .frame(height: 0.5)
-
-            // Tab content
-            Group {
-                switch selectedTab {
-                case .meetings:
-                    MeetingsTab()
-                case .voices:
-                    VoicesTab()
-                case .account:
-                    AccountTab()
+        if !state.hasCompletedOnboarding {
+            OnboardingView()
+                .environment(state)
+        } else {
+            VStack(spacing: 0) {
+                // Header area
+                VStack(alignment: .leading, spacing: 6) {
+                    header
+                    tabBar
                 }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 12)
+
+                // Separator between header and content
+                Rectangle()
+                    .fill(.separator.opacity(0.5))
+                    .frame(height: 0.5)
+
+                // Tab content
+                Group {
+                    switch selectedTab {
+                    case .meetings:
+                        MeetingsTab()
+                    case .voices:
+                        VoicesTab()
+                    case .account:
+                        AccountTab()
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .transition(reduceMotion ? .identity : .asymmetric(
+                    insertion: .opacity.combined(with: .move(edge: .trailing)),
+                    removal: .opacity.combined(with: .move(edge: .leading))
+                ))
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: selectedTab)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .transition(reduceMotion ? .identity : .asymmetric(
-                insertion: .opacity.combined(with: .move(edge: .trailing)),
-                removal: .opacity.combined(with: .move(edge: .leading))
-            ))
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: selectedTab)
+            .frame(width: 320, height: 480)
+            .background(.ultraThinMaterial)
+            .modifier(SkeletonPhaseProvider())
         }
-        .frame(width: 320, height: 480)
-        .background(.ultraThinMaterial)
-        .modifier(SkeletonPhaseProvider())
     }
 
     // MARK: - Header

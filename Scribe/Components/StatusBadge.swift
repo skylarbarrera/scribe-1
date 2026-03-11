@@ -2,12 +2,32 @@ import SwiftUI
 
 struct StatusBadge: View {
     let online: Bool
+    @State private var breathing = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 6) {
             Circle()
                 .fill(online ? Color(nsColor: .systemGreen) : Color(nsColor: .systemRed))
                 .frame(width: 8, height: 8)
+                .opacity(online && !reduceMotion ? (breathing ? 1.0 : 0.6) : 1.0)
+                .animation(
+                    online && !reduceMotion
+                        ? .easeInOut(duration: 2.0).repeatForever(autoreverses: true)
+                        : nil,
+                    value: breathing
+                )
+                .onAppear {
+                    guard online, !reduceMotion else { return }
+                    breathing = true
+                }
+                .onChange(of: online) { _, isOnline in
+                    if isOnline && !reduceMotion {
+                        breathing = true
+                    } else {
+                        breathing = false
+                    }
+                }
             Text(online ? "Online" : "Offline")
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)

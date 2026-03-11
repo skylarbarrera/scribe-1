@@ -24,6 +24,7 @@ enum Tab: String, CaseIterable {
 
 struct PopoverView: View {
     @Environment(AppState.self) private var state
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selectedTab: Tab = .meetings
     @Namespace private var tabIndicator
 
@@ -54,11 +55,11 @@ struct PopoverView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .transition(.asymmetric(
+            .transition(reduceMotion ? .identity : .asymmetric(
                 insertion: .opacity.combined(with: .move(edge: .trailing)),
                 removal: .opacity.combined(with: .move(edge: .leading))
             ))
-            .animation(.easeOut(duration: 0.2), value: selectedTab)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: selectedTab)
         }
         .frame(width: 320, height: 480)
         .background(.ultraThinMaterial)

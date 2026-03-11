@@ -7,26 +7,36 @@ struct MeetingsTab: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            FadingScrollView {
-                LazyVStack(spacing: 0) {
-                    if state.meetings.isEmpty {
-                        emptyState
-                    } else {
-                        ForEach(state.meetings) { meeting in
-                            MeetingRow(meeting: meeting, viewModel: viewModel, imageForName: state.avatarImage)
-                                .hoverHighlight()
-                                .contentShape(Rectangle())
-                                .onTapGesture {
-                                    path.append(meeting.id)
-                                }
+            Group {
+                if !state.meetingsFetched {
+                    MeetingsTabSkeleton()
+                        .transition(.opacity)
+                } else {
+                    FadingScrollView {
+                        LazyVStack(spacing: 0) {
+                            if state.meetings.isEmpty {
+                                emptyState
+                            } else {
+                                ForEach(Array(state.meetings.enumerated()), id: \.element.id) { idx, meeting in
+                                    MeetingRow(meeting: meeting, viewModel: viewModel, imageForName: state.avatarImage)
+                                        .staggeredEntrance(index: idx, total: state.meetings.count)
+                                        .hoverHighlight()
+                                        .contentShape(Rectangle())
+                                        .onTapGesture {
+                                            path.append(meeting.id)
+                                        }
 
-                            if meeting.id != state.meetings.last?.id {
-                                ListDivider()
+                                    if meeting.id != state.meetings.last?.id {
+                                        ListDivider()
+                                    }
+                                }
                             }
                         }
                     }
+                    .transition(.opacity)
                 }
             }
+            .animation(.easeOut(duration: 0.25), value: state.meetingsFetched)
             .navigationDestination(for: UUID.self) { meetingID in
                 if let idx = state.meetings.firstIndex(where: { $0.id == meetingID }) {
                     @Bindable var boundState = state

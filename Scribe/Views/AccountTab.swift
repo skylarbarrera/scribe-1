@@ -5,29 +5,38 @@ struct AccountTab: View {
     @State private var viewModel = AccountViewModel()
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                // Profile header
-                profileHeader
-                    .padding(.top, 8)
+        Group {
+            if !state.accountFetched {
+                AccountTabSkeleton()
+                    .transition(.opacity)
+            } else {
+                FadingScrollView {
+                    VStack(spacing: 16) {
+                        // Profile header
+                        profileHeader
+                            .padding(.top, 8)
 
-                // Stats grid
-                statsGrid
+                        // Stats grid
+                        statsGrid
 
-                ListDivider(leadingInset: 0)
+                        ListDivider(leadingInset: 0)
 
-                // Settings section
-                settingsSection
+                        // Settings section
+                        settingsSection
 
-                ListDivider(leadingInset: 0)
+                        ListDivider(leadingInset: 0)
 
-                // Calendar connection
-                calendarSection
+                        // Calendar connection
+                        calendarSection
 
-                Spacer()
+                        Spacer()
+                    }
+                    .padding(.horizontal, 12)
+                }
+                .transition(.opacity)
             }
-            .padding(.horizontal, 12)
         }
+        .animation(.easeOut(duration: 0.25), value: state.accountFetched)
         .task {
             await state.refreshCalendarStatus()
         }

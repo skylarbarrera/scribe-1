@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HoverHighlight: ViewModifier {
     @State private var isHovered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var cornerRadius: CGFloat = 6
 
     func body(content: Content) -> some View {
@@ -18,7 +19,7 @@ struct HoverHighlight: ViewModifier {
                     NSCursor.pop()
                 }
             }
-            .animation(.easeOut(duration: 0.15), value: isHovered)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.15), value: isHovered)
     }
 }
 

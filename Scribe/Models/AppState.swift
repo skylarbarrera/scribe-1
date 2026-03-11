@@ -22,9 +22,14 @@ final class AppState {
 
     // Speakers
     var speakers: [Speaker] = []
+    var speakersFetched = false
 
     // Meetings
     var meetings: [Meeting] = []
+    var meetingsFetched = false
+
+    // Account
+    var accountFetched = false
 
     // Settings
     @ObservationIgnored
@@ -56,10 +61,12 @@ final class AppState {
 
     init() {
         loadMeetings()
+        meetingsFetched = true
         startHealthPolling()
         // Eagerly load calendar profile + speakers on launch.
         Task {
             await refreshCalendarStatus()
+            accountFetched = true
             await refreshSpeakers()
         }
     }
@@ -242,6 +249,7 @@ final class AppState {
         } catch {
             // Keep existing list on error.
         }
+        speakersFetched = true
     }
 
     @MainActor

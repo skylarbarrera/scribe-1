@@ -6,9 +6,12 @@ struct VoicesTab: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Speaker list
-            if state.speakers.isEmpty {
+            if !state.speakersFetched {
+                VoicesTabSkeleton()
+                    .transition(.opacity)
+            } else if state.speakers.isEmpty {
                 emptyState
+                    .transition(.opacity)
             } else {
                 FadingScrollView {
                     LazyVStack(spacing: 0) {
@@ -19,11 +22,13 @@ struct VoicesTab: View {
                                 isOwnVoice: true,
                                 onDelete: nil
                             )
+                            .staggeredEntrance(index: 0, total: state.speakers.count)
                             if otherSpeakers.count > 0 {
                                 ListDivider()
                             }
                         }
 
+                        let staggerOffset = ownVoice != nil ? 1 : 0
                         ForEach(Array(otherSpeakers.enumerated()), id: \.element.id) { idx, speaker in
                             SpeakerRow(
                                 speaker: speaker,
@@ -32,12 +37,14 @@ struct VoicesTab: View {
                                     Task { await state.deleteSpeaker(name: speaker.name) }
                                 }
                             )
+                            .staggeredEntrance(index: idx + staggerOffset, total: state.speakers.count)
                             if idx < otherSpeakers.count - 1 {
                                 ListDivider()
                             }
                         }
                     }
                 }
+                .transition(.opacity)
             }
 
             ListDivider(leadingInset: 0)
@@ -46,6 +53,7 @@ struct VoicesTab: View {
             enrollmentForm
                 .padding(12)
         }
+        .animation(.easeOut(duration: 0.25), value: state.speakersFetched)
         .task {
             await state.refreshSpeakers()
         }

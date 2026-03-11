@@ -58,7 +58,7 @@ struct MeetingsTab: View {
                 .foregroundStyle(.secondary)
             Text("No meetings yet")
                 .font(.system(size: 15, weight: .semibold))
-            Text("No meetings yet — join a call and Whisker will catch it.")
+            Text("Join a call and Whisker will catch it.")
                 .font(.system(size: 13))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

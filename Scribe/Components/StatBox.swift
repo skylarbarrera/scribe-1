@@ -5,8 +5,6 @@ struct StatBox: View {
     let value: String
     let icon: String
 
-    @State private var isHovered = false
-
     var body: some View {
         VStack(spacing: 4) {
             Image(systemName: icon)
@@ -26,13 +24,7 @@ struct StatBox: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 8)
         .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
-        .scaleEffect(isHovered ? 1.02 : 1.0)
-        .hoverHighlight(cornerRadius: 8)
-        .onHover { hovering in
-            withAnimation(.easeOut(duration: 0.15)) {
-                isHovered = hovering
-            }
-        }
+        .hoverHighlight(cornerRadius: 8, scale: 1.02)
     }
 }
 

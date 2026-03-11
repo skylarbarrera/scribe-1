@@ -78,7 +78,7 @@ struct VoicesTab: View {
                 .foregroundStyle(.secondary)
             Text("No voices enrolled")
                 .font(.system(size: 15, weight: .semibold))
-            Text("No voices enrolled. Record a quick clip to teach Whisker who's who.")
+            Text("Record a quick clip to teach Whisker who's who.")
                 .font(.system(size: 13))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -119,6 +119,7 @@ struct VoicesTab: View {
                 .buttonStyle(.bordered)
                 .tint(viewModel.recorder.isRecording ? Color(nsColor: .systemRed) : Color.accentColor)
                 .buttonStyle(PressableButton())
+                .handCursorOnHover()
 
                 // Enroll button
                 Button {
@@ -137,6 +138,7 @@ struct VoicesTab: View {
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(PressableButton())
+                .handCursorOnHover()
                 .disabled(viewModel.isEnrolling || viewModel.recorder.isRecording || viewModel.recorder.recordedData == nil)
             }
 

@@ -116,6 +116,7 @@ struct AccountTab: View {
                 }
                 .buttonStyle(PressableButton())
                 .controlSize(.small)
+                .handCursorOnHover()
             }
         }
     }
@@ -149,6 +150,7 @@ struct AccountTab: View {
                     .buttonStyle(PressableButton())
                     .controlSize(.small)
                     .tint(Color(nsColor: .systemRed))
+                    .handCursorOnHover()
                 }
             } else {
                 HStack {
@@ -167,6 +169,7 @@ struct AccountTab: View {
                     }
                     .buttonStyle(PressableButton())
                     .controlSize(.small)
+                    .handCursorOnHover()
                     .disabled(!state.serverOnline)
                 }
             }

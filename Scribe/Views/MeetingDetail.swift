@@ -23,6 +23,7 @@ struct MeetingDetail: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(Color.accentColor)
+                .handCursorOnHover()
 
                 Spacer()
             }
@@ -75,6 +76,7 @@ struct MeetingDetail: View {
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.mini)
+                            .handCursorOnHover()
                         }
                         .padding(.horizontal, 12)
                     }
@@ -116,6 +118,7 @@ struct MeetingDetail: View {
                                         )
                                     }
                                 )
+                                .hoverHighlight()
                             }
                         }
                     }

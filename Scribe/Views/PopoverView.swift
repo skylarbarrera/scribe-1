@@ -35,16 +35,17 @@ struct PopoverView: View {
         } else {
             VStack(spacing: 0) {
                 // Header area
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 10) {
                     header
                     tabBar
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 12)
+                .padding(.horizontal, 14)
+                .padding(.top, 14)
+                .padding(.bottom, 8)
 
                 // Separator between header and content
                 Rectangle()
-                    .fill(.separator.opacity(0.5))
+                    .fill(.separator.opacity(0.4))
                     .frame(height: 0.5)
 
                 // Tab content
@@ -88,14 +89,14 @@ struct PopoverView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 8) {
             Image(headerIconName)
                 .resizable()
                 .aspectRatio(contentMode: .fit)
-                .frame(width: 20, height: 20)
+                .frame(width: 24, height: 24)
 
             Text("Whisker")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 14, weight: .semibold))
 
             Spacer()
 

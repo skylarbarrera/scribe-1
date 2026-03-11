@@ -12,6 +12,8 @@ final class AppState {
     var recordingElapsed: TimeInterval = 0
     var recordingStartDate: Date?
     var transcribing = false
+    var summarizing = false
+    var summarizationAvailable = false
 
     // Calendar / OAuth
     var calendarConnected = false
@@ -94,6 +96,7 @@ final class AppState {
         do {
             let health = try await ScribeAPI.shared.getHealth()
             serverOnline = true
+            summarizationAvailable = health.capabilities?.summarization ?? false
             let wasRecording = recording
             recording = health.recording
 
@@ -136,11 +139,15 @@ final class AppState {
 
         var wavPath: String?
         var serverDuration: Double?
+        var calendarEvent: CalendarEventInfo?
+        var ranOverInto: String?
 
         do {
             let result = try await ScribeAPI.shared.stopRecording()
             wavPath = result.wavPath
             serverDuration = result.durationSec
+            calendarEvent = result.calendarEvent
+            ranOverInto = result.ranOverInto
         } catch {
             // 409 = already stopped, still create the meeting.
         }
@@ -148,13 +155,24 @@ final class AppState {
         recording = false
         onRecordingChanged?(false)
         stopRecordingTimer()
-        handleRecordingStopped(wavPath: wavPath, serverDuration: serverDuration)
+        handleRecordingStopped(
+            wavPath: wavPath,
+            serverDuration: serverDuration,
+            calendarEvent: calendarEvent,
+            ranOverInto: ranOverInto
+        )
     }
 
     /// Shared logic for creating a meeting when recording ends, regardless of how it stopped.
     @MainActor
-    private func handleRecordingStopped(wavPath: String?, serverDuration: Double? = nil) {
-        let title = recordingTitle.isEmpty ? "Untitled Recording" : recordingTitle
+    private func handleRecordingStopped(
+        wavPath: String?,
+        serverDuration: Double? = nil,
+        calendarEvent: CalendarEventInfo? = nil,
+        ranOverInto: String? = nil
+    ) {
+        let title = calendarEvent?.title
+            ?? (recordingTitle.isEmpty ? "Untitled Recording" : recordingTitle)
         let startDate = recordingStartDate ?? Date()
         let duration = serverDuration ?? recordingElapsed
 
@@ -173,7 +191,8 @@ final class AppState {
             date: startDate,
             duration: duration,
             speakers: initialSpeakers,
-            filePath: wavPath
+            filePath: wavPath,
+            ranOverInto: ranOverInto
         )
         meetings.insert(meeting, at: 0)
         saveMeetings()
@@ -184,23 +203,24 @@ final class AppState {
         }
 
         let meetingID = meeting.id
+        let attendeeEmails = calendarEvent?.attendees
         transcribing = true
         onTrayStateChanged?()
 
         Task {
-            await self.runTranscription(wavPath: wavPath, meetingID: meetingID)
+            await self.runTranscription(wavPath: wavPath, meetingID: meetingID, attendeeEmails: attendeeEmails)
         }
     }
 
     @MainActor
-    private func runTranscription(wavPath: String, meetingID: UUID) async {
+    private func runTranscription(wavPath: String, meetingID: UUID, attendeeEmails: [String]? = nil) async {
         defer {
             transcribing = false
             onTrayStateChanged?()
         }
 
         do {
-            let result = try await ScribeAPI.shared.transcribeDiarize(wavPath: wavPath)
+            let result = try await ScribeAPI.shared.transcribeDiarize(wavPath: wavPath, attendeeEmails: attendeeEmails)
 
             guard let idx = meetings.firstIndex(where: { $0.id == meetingID }) else { return }
 
@@ -223,6 +243,23 @@ final class AppState {
             meetings[idx].hasUnknownSpeakers = meetings[idx].speakers.contains { $0.hasPrefix("SPEAKER_") }
 
             saveMeetings()
+
+            // Summarize if the server supports it.
+            if summarizationAvailable {
+                summarizing = true
+                do {
+                    let summaryResult = try await ScribeAPI.shared.summarizeMeeting(
+                        segments: meetings[idx].segments
+                    )
+                    meetings[idx].summary = summaryResult.summary
+                    meetings[idx].actionItems = summaryResult.actionItems.isEmpty
+                        ? nil : summaryResult.actionItems
+                    saveMeetings()
+                } catch {
+                    // Summarization failed — meeting saved without summary.
+                }
+                summarizing = false
+            }
         } catch {
             // Transcription failed — meeting stays with empty segments.
         }
@@ -295,6 +332,35 @@ final class AppState {
         } catch {
             // Load failed — start fresh.
         }
+    }
+
+    func generateTranscriptMarkdown(for meeting: Meeting) -> String {
+        var md = "# \(meeting.title)\n\n"
+        md += "**Date:** \(meeting.date.formatted(date: .abbreviated, time: .shortened))\n\n"
+
+        if let summary = meeting.summary {
+            md += "## Summary\n\n\(summary)\n\n"
+        }
+
+        if let items = meeting.actionItems, !items.isEmpty {
+            md += "## Action Items\n\n"
+            for item in items {
+                md += "- \(item)\n"
+            }
+            md += "\n"
+        }
+
+        if !meeting.segments.isEmpty {
+            md += "## Transcript\n\n"
+            for segment in meeting.segments {
+                let m = Int(segment.start) / 60
+                let s = Int(segment.start) % 60
+                let ts = String(format: "%d:%02d", m, s)
+                md += "**\(segment.speaker)** (\(ts)): \(segment.text)\n\n"
+            }
+        }
+
+        return md
     }
 
     // MARK: - Calendar

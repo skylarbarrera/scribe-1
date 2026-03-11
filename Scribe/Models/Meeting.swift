@@ -9,6 +9,9 @@ struct Meeting: Identifiable, Codable {
     var segments: [TranscriptSegment]
     var hasUnknownSpeakers: Bool
     var filePath: String?
+    var summary: String?
+    var actionItems: [String]?
+    var ranOverInto: String?
 
     struct TranscriptSegment: Identifiable, Codable {
         let id: UUID
@@ -34,7 +37,10 @@ struct Meeting: Identifiable, Codable {
         speakers: [String],
         segments: [TranscriptSegment] = [],
         hasUnknownSpeakers: Bool = false,
-        filePath: String? = nil
+        filePath: String? = nil,
+        summary: String? = nil,
+        actionItems: [String]? = nil,
+        ranOverInto: String? = nil
     ) {
         self.id = id
         self.title = title
@@ -44,6 +50,9 @@ struct Meeting: Identifiable, Codable {
         self.segments = segments
         self.hasUnknownSpeakers = hasUnknownSpeakers
         self.filePath = filePath
+        self.summary = summary
+        self.actionItems = actionItems
+        self.ranOverInto = ranOverInto
     }
 }
 

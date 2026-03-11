@@ -225,28 +225,28 @@ def get_calendar_status() -> dict:
         return {"connected": False, "email": None}
 
 
-def find_event(started_at: str, window_minutes: int = 30) -> dict | None:
-    """Query Google Calendar for events near a timestamp.
+def find_events(started_at: str, ended_at: str) -> list[dict]:
+    """Query Google Calendar for events overlapping a recording window.
 
-    Args:
-        started_at: ISO 8601 datetime string.
-        window_minutes: Search window around started_at.
-
-    Returns:
-        {"title": str, "attendees": list[str]} or None.
+    Returns list sorted by overlap duration (most overlap first):
+        [{"title": str, "attendees": list[str], "start": str, "end": str}, ...]
     """
     creds = get_credentials()
     if creds is None:
-        return None
+        return []
 
     try:
-        dt = datetime.fromisoformat(started_at)
+        rec_start = datetime.fromisoformat(started_at)
+        rec_end = datetime.fromisoformat(ended_at)
     except (ValueError, TypeError):
-        return None
+        return []
 
-    window = timedelta(minutes=window_minutes)
-    time_min = (dt - window).isoformat() + "Z" if dt.tzinfo is None else (dt - window).isoformat()
-    time_max = (dt + window).isoformat() + "Z" if dt.tzinfo is None else (dt + window).isoformat()
+    # Query with a small buffer to catch events that barely overlap.
+    buffer = timedelta(minutes=5)
+    time_min = rec_start - buffer
+    time_max = rec_end + buffer
+    time_min_str = time_min.isoformat() + ("Z" if time_min.tzinfo is None else "")
+    time_max_str = time_max.isoformat() + ("Z" if time_max.tzinfo is None else "")
 
     from googleapiclient.discovery import build  # noqa: PLC0415
 
@@ -256,26 +256,68 @@ def find_event(started_at: str, window_minutes: int = 30) -> dict | None:
             service.events()
             .list(
                 calendarId="primary",
-                timeMin=time_min,
-                timeMax=time_max,
+                timeMin=time_min_str,
+                timeMax=time_max_str,
                 singleEvents=True,
                 orderBy="startTime",
-                maxResults=5,
+                maxResults=10,
             )
             .execute()
         )
     except Exception:  # noqa: BLE001
-        return None
+        return []
 
-    events = events_result.get("items", [])
+    items = events_result.get("items", [])
+    if not items:
+        return []
+
+    results = []
+    for event in items:
+        # Parse event start/end (dateTime for timed events, date for all-day).
+        evt_start_str = event.get("start", {}).get("dateTime") or event.get("start", {}).get("date", "")
+        evt_end_str = event.get("end", {}).get("dateTime") or event.get("end", {}).get("date", "")
+        try:
+            evt_start = datetime.fromisoformat(evt_start_str)
+            evt_end = datetime.fromisoformat(evt_end_str)
+        except (ValueError, TypeError):
+            continue
+
+        # Calculate overlap between recording window and event.
+        overlap_start = max(rec_start, evt_start)
+        overlap_end = min(rec_end, evt_end)
+        overlap_sec = max(0, (overlap_end - overlap_start).total_seconds())
+        if overlap_sec <= 0:
+            continue
+
+        attendees = [
+            a.get("email", "") for a in event.get("attendees", []) if a.get("email")
+        ]
+        results.append({
+            "title": event.get("summary", "Untitled"),
+            "attendees": attendees,
+            "start": evt_start_str,
+            "end": evt_end_str,
+            "_overlap": overlap_sec,
+        })
+
+    # Sort by overlap descending — first entry = primary event.
+    results.sort(key=lambda e: e["_overlap"], reverse=True)
+
+    # Strip internal sort key before returning.
+    for r in results:
+        del r["_overlap"]
+
+    return results
+
+
+def find_event(started_at: str, window_minutes: int = 30) -> dict | None:
+    """Backward-compat wrapper: returns first overlapping event or None."""
+    try:
+        dt = datetime.fromisoformat(started_at)
+    except (ValueError, TypeError):
+        return None
+    ended_at = (dt + timedelta(minutes=window_minutes)).isoformat()
+    events = find_events(started_at, ended_at)
     if not events:
         return None
-
-    # Return the first event.
-    event = events[0]
-    title = event.get("summary", "Untitled")
-    attendees = [
-        a.get("email", "") for a in event.get("attendees", []) if a.get("email")
-    ]
-
-    return {"title": title, "attendees": attendees}
+    return {"title": events[0]["title"], "attendees": events[0]["attendees"]}

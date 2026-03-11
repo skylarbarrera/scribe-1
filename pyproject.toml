@@ -16,6 +16,7 @@ dependencies = [
     "google-auth>=2.29",
     "google-auth-oauthlib>=1.2",
     "google-api-python-client>=2.130",
+    "apple-fm-sdk>=0.1; platform_system == 'Darwin' and platform_machine == 'arm64'",
 ]
 
 [tool.hatch.metadata]

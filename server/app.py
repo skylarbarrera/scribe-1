@@ -164,6 +164,7 @@ class ScribeHandler(BaseHTTPRequestHandler):
             handle_enroll_speaker,
             handle_record_start,
             handle_record_stop,
+            handle_summarize,
             handle_transcribe,
             handle_transcribe_diarize,
         )
@@ -182,6 +183,8 @@ class ScribeHandler(BaseHTTPRequestHandler):
             handle_record_start(self)
         elif self.path == "/record/stop":
             handle_record_stop(self)
+        elif self.path == "/summarize":
+            handle_summarize(self)
         elif self.path == "/calendar/disconnect":
             handle_calendar_disconnect(self)
         else:

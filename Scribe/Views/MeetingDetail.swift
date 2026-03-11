@@ -46,6 +46,12 @@ struct MeetingDetail: View {
                         }
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
+
+                        if let next = meeting.ranOverInto {
+                            Text("Ran over into \(next)")
+                                .font(.system(size: 10, weight: .medium))
+                                .foregroundStyle(.secondary)
+                        }
                     }
                     .padding(.horizontal, 12)
 
@@ -77,6 +83,38 @@ struct MeetingDetail: View {
                             .buttonStyle(.bordered)
                             .controlSize(.mini)
                             .handCursorOnHover()
+                        }
+                        .padding(.horizontal, 12)
+                    }
+
+                    // Summary
+                    if let summary = meeting.summary {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Summary")
+                                .font(.system(size: 15, weight: .semibold))
+                            Text(summary)
+                                .font(.system(size: 13))
+                                .foregroundStyle(.primary)
+                                .textSelection(.enabled)
+                        }
+                        .padding(.horizontal, 12)
+                    }
+
+                    // Action items
+                    if let items = meeting.actionItems, !items.isEmpty {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Action Items")
+                                .font(.system(size: 15, weight: .semibold))
+                            ForEach(items, id: \.self) { item in
+                                HStack(alignment: .top, spacing: 6) {
+                                    Image(systemName: "checkmark.circle")
+                                        .font(.system(size: 12))
+                                        .foregroundStyle(.secondary)
+                                        .padding(.top, 1)
+                                    Text(item)
+                                        .font(.system(size: 13))
+                                }
+                            }
                         }
                         .padding(.horizontal, 12)
                     }

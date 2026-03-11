@@ -20,13 +20,18 @@ enum ScribeAPIError: LocalizedError {
 
 // MARK: - Response Types
 
+struct HealthCapabilities: Codable {
+    let summarization: Bool
+}
+
 struct HealthResponse: Codable {
     let status: String
     let recording: Bool
     let uptimeSec: Int
+    let capabilities: HealthCapabilities?
 
     enum CodingKeys: String, CodingKey {
-        case status, recording
+        case status, recording, capabilities
         case uptimeSec = "uptime_sec"
     }
 }
@@ -36,15 +41,24 @@ struct RecordStartResponse: Codable {
     let title: String
 }
 
+struct CalendarEventInfo: Codable {
+    let title: String
+    let attendees: [String]
+}
+
 struct RecordStopResponse: Codable {
     let status: String
     let wavPath: String
     let durationSec: Double
+    let calendarEvent: CalendarEventInfo?
+    let ranOverInto: String?
 
     enum CodingKeys: String, CodingKey {
         case status
         case wavPath = "wav_path"
         case durationSec = "duration_sec"
+        case calendarEvent = "calendar_event"
+        case ranOverInto = "ran_over_into"
     }
 }
 
@@ -82,6 +96,16 @@ struct ErrorResponseBody: Codable {
 struct EnrollResponse: Codable {
     let name: String
     let status: String
+}
+
+struct SummarizeResponse: Codable {
+    let summary: String
+    let actionItems: [String]
+
+    enum CodingKeys: String, CodingKey {
+        case summary
+        case actionItems = "action_items"
+    }
 }
 
 struct TranscribeDiarizeResponse: Codable {
@@ -132,13 +156,19 @@ actor ScribeAPI {
 
     // MARK: - Transcription
 
-    func transcribeDiarize(wavPath: String) async throws -> TranscribeDiarizeResponse {
+    func transcribeDiarize(wavPath: String, attendeeEmails: [String]? = nil) async throws -> TranscribeDiarizeResponse {
         let audioData = try Data(contentsOf: URL(fileURLWithPath: wavPath))
         let boundary = UUID().uuidString
         var body = Data()
 
         // Audio part
         body.appendMultipart(boundary: boundary, name: "audio", filename: "recording.wav", mimeType: "audio/wav", data: audioData)
+        // Metadata part (attendee emails for scoped speaker matching)
+        if let emails = attendeeEmails, !emails.isEmpty {
+            let metadata = ["attendee_emails": emails]
+            let metadataJSON = try JSONSerialization.data(withJSONObject: metadata)
+            body.appendMultipart(boundary: boundary, name: "metadata", filename: nil, mimeType: "application/json", data: metadataJSON)
+        }
         // Close boundary
         body.append("--\(boundary)--\r\n".data(using: .utf8)!)
 
@@ -153,6 +183,21 @@ actor ScribeAPI {
         let (data, response) = try await session.data(for: request)
         try validateResponse(response, data: data)
         return try decode(data)
+    }
+
+    // MARK: - Summarization
+
+    func summarizeMeeting(segments: [Meeting.TranscriptSegment]) async throws -> SummarizeResponse {
+        let payload = segments.map { seg -> [String: Any] in
+            [
+                "speaker": seg.speaker,
+                "text": seg.text,
+                "start": seg.start,
+                "end": seg.end,
+            ]
+        }
+        let body = try JSONSerialization.data(withJSONObject: ["segments": payload])
+        return try await postRawJSON("/summarize", body: body)
     }
 
     // MARK: - Speakers

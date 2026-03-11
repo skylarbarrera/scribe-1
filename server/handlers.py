@@ -25,12 +25,16 @@ if TYPE_CHECKING:
 def handle_health(handler: ScribeHandler) -> None:
     """GET /health — service status."""
     from server.recorder import get_status  # noqa: PLC0415
+    from server.summarizer import is_summarization_available  # noqa: PLC0415
 
     recording_info = get_status()
     handler.send_json(200, {
         "status": "ok",
         "recording": recording_info is not None,
         "uptime_sec": int(_time.time() - START_TIME),
+        "capabilities": {
+            "summarization": is_summarization_available(),
+        },
     })
 
 
@@ -180,13 +184,31 @@ def handle_record_stop(handler: ScribeHandler) -> None:
 
     try:
         meta = stop_recording()
-        handler.send_json(200, {
-            "status": "stopped",
-            "wav_path": meta["wav_path"],
-            "duration_sec": meta["duration_sec"],
-        })
     except RuntimeError as exc:
         handler.send_json(409, {"error": str(exc)})
+        return
+
+    # Lookup calendar events for the recording window.
+    event_info = None
+    ran_over_into = None
+    try:
+        from server.calendar import find_events  # noqa: PLC0415
+
+        events = find_events(meta["started_at"], meta["stopped_at"])
+        if events:
+            event_info = {"title": events[0]["title"], "attendees": events[0]["attendees"]}
+        if len(events) > 1:
+            ran_over_into = events[1]["title"]
+    except Exception:  # noqa: BLE001
+        pass  # No calendar or lookup failed — proceed without.
+
+    handler.send_json(200, {
+        "status": "stopped",
+        "wav_path": meta["wav_path"],
+        "duration_sec": meta["duration_sec"],
+        "calendar_event": event_info,
+        "ran_over_into": ran_over_into,
+    })
 
 
 def handle_record_status(handler: ScribeHandler) -> None:
@@ -346,3 +368,21 @@ def handle_calendar_disconnect(handler: ScribeHandler) -> None:
 
     revoke_credentials()
     handler.send_json(200, {"status": "disconnected"})
+
+
+def handle_summarize(handler: ScribeHandler) -> None:
+    """POST /summarize — generate meeting summary from transcript segments."""
+    from server.summarizer import summarize_meeting  # noqa: PLC0415
+
+    body = handler.read_json_body()
+    segments = body.get("segments", [])
+
+    if not segments:
+        handler.send_json(400, {"error": "No segments provided."})
+        return
+
+    try:
+        result = summarize_meeting(segments)
+        handler.send_json(200, result)
+    except ScribeError as exc:
+        handler.send_json(503, {"error": str(exc)})

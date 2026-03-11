@@ -18,6 +18,13 @@ struct OnboardingView: View {
     // Ready screen auto-dismiss
     @State private var autoDismissProgress: CGFloat = 0
 
+    // Welcome animations
+    @State private var showCat = false
+    @State private var showTitle = false
+    @State private var showSubtitle = false
+    @State private var showActions = false
+    @State private var wiggling = false
+
     var body: some View {
         VStack {
             Group {
@@ -45,14 +52,21 @@ struct OnboardingView: View {
 
             VStack(spacing: 16) {
                 catIcon("ListeningFrame1", wiggle: true)
+                    .scaleEffect(showCat ? 1 : 0.3)
+                    .opacity(showCat ? 1 : 0)
+                    .rotationEffect(.degrees(wiggling ? 3 : -3))
 
                 Text("Welcome to Whisker")
                     .font(.system(size: 28, weight: .regular, design: .serif))
+                    .opacity(showTitle ? 1 : 0)
+                    .offset(y: showTitle ? 0 : 12)
 
                 Text("Private meeting notes, right from your menu bar.")
                     .font(.system(size: 13))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
+                    .opacity(showSubtitle ? 1 : 0)
+                    .offset(y: showSubtitle ? 0 : 10)
             }
             .padding(.horizontal, 32)
 
@@ -93,6 +107,48 @@ struct OnboardingView: View {
             }
             .padding(.horizontal, 32)
             .padding(.bottom, 40)
+            .opacity(showActions ? 1 : 0)
+            .offset(y: showActions ? 0 : 15)
+        }
+        .onAppear { startWelcomeAnimations() }
+    }
+
+    private func startWelcomeAnimations() {
+        guard !reduceMotion else {
+            showCat = true
+            showTitle = true
+            showSubtitle = true
+            showActions = true
+            return
+        }
+
+        // Cat bounces in
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.6).delay(0.15)) {
+            showCat = true
+        }
+
+        // Gentle wiggle loop
+        withAnimation(
+            .easeInOut(duration: 0.8)
+            .repeatForever(autoreverses: true)
+            .delay(0.6)
+        ) {
+            wiggling = true
+        }
+
+        // Title fades up
+        withAnimation(.easeOut(duration: 0.4).delay(0.4)) {
+            showTitle = true
+        }
+
+        // Subtitle fades up
+        withAnimation(.easeOut(duration: 0.4).delay(0.6)) {
+            showSubtitle = true
+        }
+
+        // Buttons fade up
+        withAnimation(.easeOut(duration: 0.4).delay(0.85)) {
+            showActions = true
         }
     }
 

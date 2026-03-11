@@ -44,17 +44,19 @@ struct MeetingsTab: View {
     private var emptyState: some View {
         VStack(spacing: 12) {
             Image(systemName: "mic.badge.plus")
-                .font(.title2)
+                .font(.system(size: 15))
                 .foregroundStyle(.secondary)
-            Text("No Meetings Yet")
-                .font(.headline)
-            Text("Hit record during your next call — Whisker handles the rest.")
-                .font(.caption)
+            Text("No meetings yet")
+                .font(.system(size: 15, weight: .semibold))
+            Text("No meetings yet — join a call and Whisker will catch it.")
+                .font(.system(size: 13))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
         .padding(.top, 80)
         .padding(.horizontal, 24)
+        .opacity(1)
+        .onAppear {} // opacity animation handled by transition
     }
 }
 
@@ -71,7 +73,7 @@ struct MeetingRow: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(meeting.title)
-                    .font(.subheadline.weight(.medium))
+                    .font(.system(size: 13, weight: .medium))
                     .lineLimit(1)
 
                 HStack(spacing: 6) {
@@ -79,7 +81,7 @@ struct MeetingRow: View {
                     Text("·")
                     Text(viewModel.formattedDuration(meeting.duration))
                 }
-                .font(.caption)
+                .font(.system(size: 11))
                 .foregroundStyle(.secondary)
             }
 
@@ -88,11 +90,11 @@ struct MeetingRow: View {
             if meeting.hasUnknownSpeakers {
                 Image(systemName: "exclamationmark.circle.fill")
                     .foregroundStyle(Color(nsColor: .systemOrange))
-                    .font(.caption)
+                    .font(.system(size: 12))
             }
 
             Image(systemName: "chevron.right")
-                .font(.caption2)
+                .font(.system(size: 11))
                 .foregroundStyle(.tertiary)
         }
         .padding(.horizontal, 12)

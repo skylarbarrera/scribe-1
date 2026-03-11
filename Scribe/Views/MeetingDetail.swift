@@ -16,9 +16,9 @@ struct MeetingDetail: View {
                 } label: {
                     HStack(spacing: 2) {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.system(size: 13, weight: .semibold))
                         Text("Back")
-                            .font(.subheadline)
+                            .font(.system(size: 13))
                     }
                 }
                 .buttonStyle(.plain)
@@ -29,21 +29,21 @@ struct MeetingDetail: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
 
-            Divider()
+            ListDivider(leadingInset: 0)
 
             FadingScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     // Header
                     VStack(alignment: .leading, spacing: 4) {
                         Text(meeting.title)
-                            .font(.headline)
+                            .font(.system(size: 15, weight: .semibold))
 
                         HStack(spacing: 8) {
                             Text(meeting.date.formatted(date: .abbreviated, time: .shortened))
                             Text("·")
                             Text(viewModel.formattedDuration(meeting.duration))
                         }
-                        .font(.caption)
+                        .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                     }
                     .padding(.horizontal, 12)
@@ -59,9 +59,9 @@ struct MeetingDetail: View {
                         HStack(spacing: 6) {
                             Image(systemName: "doc.fill")
                                 .foregroundStyle(.secondary)
-                                .font(.caption)
+                                .font(.system(size: 12))
                             Text(URL(fileURLWithPath: filePath).lastPathComponent)
-                                .font(.caption)
+                                .font(.system(size: 12))
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
                                 .truncationMode(.middle)
@@ -71,7 +71,7 @@ struct MeetingDetail: View {
                                 NSWorkspace.shared.activateFileViewerSelecting([url])
                             } label: {
                                 Text("Show in Finder")
-                                    .font(.caption2)
+                                    .font(.system(size: 11))
                             }
                             .buttonStyle(.bordered)
                             .controlSize(.mini)
@@ -85,12 +85,12 @@ struct MeetingDetail: View {
                     if meeting.segments.isEmpty {
                         VStack(spacing: 10) {
                             Image(systemName: "text.bubble")
-                                .font(.title2)
+                                .font(.system(size: 15))
                                 .foregroundStyle(.secondary)
                             Text("No Transcript Yet")
-                                .font(.subheadline.weight(.medium))
+                                .font(.system(size: 13, weight: .medium))
                             Text("Transcript will appear here once processing completes.")
-                                .font(.caption)
+                                .font(.system(size: 13))
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
                         }
@@ -100,7 +100,7 @@ struct MeetingDetail: View {
                     } else {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Transcript")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.system(size: 15, weight: .semibold))
                                 .padding(.horizontal, 12)
 
                             ForEach(meeting.segments) { segment in
@@ -124,6 +124,7 @@ struct MeetingDetail: View {
             }
         }
         .navigationBarBackButtonHidden(true)
+        .transition(.move(edge: .trailing).combined(with: .opacity))
     }
 
     private var allSpeakers: [String] {
@@ -138,9 +139,9 @@ struct MeetingDetail: View {
                 .foregroundStyle(Color(nsColor: .systemOrange))
             VStack(alignment: .leading, spacing: 2) {
                 Text("Unknown Speakers")
-                    .font(.caption.weight(.semibold))
+                    .font(.system(size: 12, weight: .semibold))
                 Text("Some speakers couldn't be identified. Tap a name to assign.")
-                    .font(.caption2)
+                    .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             }
         }
@@ -178,19 +179,19 @@ struct SegmentRow: View {
                         }
                         .pickerStyle(.menu)
                         .fixedSize()
-                        .font(.caption.weight(.semibold))
+                        .font(.system(size: 12, weight: .semibold))
                     } else {
                         Text(segment.speaker)
-                            .font(.caption.weight(.semibold))
+                            .font(.system(size: 12, weight: .semibold))
                     }
 
                     Text(formattedTimestamp)
-                        .font(.caption2)
+                        .font(.system(size: 11))
                         .foregroundStyle(.tertiary)
                 }
 
                 Text(segment.text)
-                    .font(.callout)
+                    .font(.system(size: 13))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

@@ -14,12 +14,12 @@ struct AccountTab: View {
                 // Stats grid
                 statsGrid
 
-                Divider()
+                ListDivider(leadingInset: 0)
 
                 // Settings section
                 settingsSection
 
-                Divider()
+                ListDivider(leadingInset: 0)
 
                 // Calendar connection
                 calendarSection
@@ -29,7 +29,6 @@ struct AccountTab: View {
             .padding(.horizontal, 12)
         }
         .task {
-            // Refresh in case data changed while on another tab.
             await state.refreshCalendarStatus()
         }
     }
@@ -53,12 +52,12 @@ struct AccountTab: View {
 
             if let name = state.profileName {
                 Text(name)
-                    .font(.headline)
+                    .font(.system(size: 15, weight: .semibold))
             }
 
             if let email = state.calendarEmail {
                 Text(email)
-                    .font(.caption)
+                    .font(.system(size: 12))
                     .foregroundStyle(.secondary)
             }
         }
@@ -87,15 +86,15 @@ struct AccountTab: View {
     private var settingsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Settings")
-                .font(.subheadline.weight(.semibold))
+                .font(.system(size: 15, weight: .semibold))
 
             // Save location
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Save Location")
-                        .font(.callout)
+                        .font(.system(size: 13))
                     Text(abbreviatedPath(state.savePath))
-                        .font(.caption)
+                        .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -117,7 +116,7 @@ struct AccountTab: View {
     private var calendarSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Google Calendar")
-                .font(.subheadline.weight(.semibold))
+                .font(.system(size: 15, weight: .semibold))
 
             if state.calendarConnected {
                 HStack {
@@ -125,10 +124,10 @@ struct AccountTab: View {
                         .foregroundStyle(Color(nsColor: .systemGreen))
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Connected")
-                            .font(.callout)
+                            .font(.system(size: 13))
                         if let email = state.calendarEmail {
                             Text(email)
-                                .font(.caption)
+                                .font(.system(size: 12))
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -146,9 +145,9 @@ struct AccountTab: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Not Connected")
-                            .font(.callout)
+                            .font(.system(size: 13))
                         Text("Connect to auto-title meetings and find attendees.")
-                            .font(.caption)
+                            .font(.system(size: 12))
                             .foregroundStyle(.secondary)
                     }
 
@@ -181,9 +180,9 @@ struct AccountTab: View {
                 .foregroundStyle(Color.accentColor)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Enroll Your Voice")
-                    .font(.caption.weight(.semibold))
+                    .font(.system(size: 12, weight: .semibold))
                 Text("Go to Voices tab to enroll so Whisker can identify you in meetings.")
-                    .font(.caption2)
+                    .font(.system(size: 11))
                     .foregroundStyle(.secondary)
             }
         }

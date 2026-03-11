@@ -9,7 +9,7 @@ struct StatusBadge: View {
                 .fill(online ? Color(nsColor: .systemGreen) : Color(nsColor: .systemRed))
                 .frame(width: 8, height: 8)
             Text(online ? "Online" : "Offline")
-                .font(.caption)
+                .font(.system(size: 11))
                 .foregroundStyle(.secondary)
         }
     }
@@ -25,7 +25,7 @@ struct RecordingBadge: View {
                 .frame(width: 8, height: 8)
                 .modifier(PulseModifier())
             Text("Recording \(formattedTime)")
-                .font(.caption.monospacedDigit())
+                .font(.system(size: 11).monospacedDigit())
                 .foregroundStyle(Color(nsColor: .systemRed))
         }
     }

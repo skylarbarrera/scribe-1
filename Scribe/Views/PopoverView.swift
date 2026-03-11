@@ -29,15 +29,18 @@ struct PopoverView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Header bar
-            header
-                .padding(.horizontal, 12)
-                .padding(.top, 8)
-                .padding(.bottom, 4)
+            // Header area
+            VStack(alignment: .leading, spacing: 6) {
+                header
+                tabBar
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 12)
 
+            // Separator between header and content
             Rectangle()
-                .fill(.linearGradient(colors: [.primary.opacity(0.06), .clear], startPoint: .top, endPoint: .bottom))
-                .frame(height: 3)
+                .fill(.separator.opacity(0.5))
+                .frame(height: 0.5)
 
             // Tab content
             Group {
@@ -51,13 +54,11 @@ struct PopoverView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .transition(.opacity.combined(with: .offset(y: 4)))
+            .transition(.asymmetric(
+                insertion: .opacity.combined(with: .move(edge: .trailing)),
+                removal: .opacity.combined(with: .move(edge: .leading))
+            ))
             .animation(.easeOut(duration: 0.2), value: selectedTab)
-
-            Divider()
-
-            // Tab bar
-            tabBar
         }
         .frame(width: 320, height: 480)
         .background(.ultraThinMaterial)
@@ -85,10 +86,10 @@ struct PopoverView: View {
             Image(headerIconName)
                 .resizable()
                 .aspectRatio(contentMode: .fit)
-                .frame(width: 24, height: 24)
+                .frame(width: 20, height: 20)
 
             Text("Whisker")
-                .font(.headline)
+                .font(.system(size: 13, weight: .semibold))
 
             Spacer()
 
@@ -102,7 +103,7 @@ struct PopoverView: View {
                         Image(systemName: "stop.fill")
                             .font(.system(size: 8))
                         Text("Stop")
-                            .font(.caption.weight(.semibold))
+                            .font(.system(size: 11, weight: .semibold))
                     }
                     .foregroundStyle(.white)
                     .padding(.horizontal, 8)
@@ -115,7 +116,7 @@ struct PopoverView: View {
                     ProgressView()
                         .controlSize(.small)
                     Text("Transcribing")
-                        .font(.caption)
+                        .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                 }
             } else {
@@ -128,7 +129,7 @@ struct PopoverView: View {
                         Image(systemName: "mic.fill")
                             .font(.system(size: 9))
                         Text("Record")
-                            .font(.caption.weight(.semibold))
+                            .font(.system(size: 11, weight: .semibold))
                     }
                     .foregroundStyle(.white)
                     .padding(.horizontal, 8)
@@ -145,37 +146,31 @@ struct PopoverView: View {
     // MARK: - Tab Bar
 
     private var tabBar: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 16) {
             ForEach(Tab.allCases, id: \.self) { tab in
                 Button {
-                    withAnimation(.easeInOut(duration: 0.15)) {
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
                         selectedTab = tab
                     }
                 } label: {
-                    VStack(spacing: 3) {
-                        Image(systemName: selectedTab == tab ? tab.filledIcon : tab.icon)
-                            .font(.system(size: 18))
-                        Text(tab.rawValue)
-                            .font(.caption2)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .contentShape(Rectangle())
-                    .foregroundStyle(selectedTab == tab ? .white : .white.opacity(0.5))
-                    .background(alignment: .bottom) {
-                        if selectedTab == tab {
-                            Capsule()
-                                .fill(.white)
-                                .frame(width: 24, height: 3)
-                                .offset(y: -2)
-                                .matchedGeometryEffect(id: "tabIndicator", in: tabIndicator)
+                    Text(tab.rawValue.uppercased())
+                        .font(.system(size: 12, weight: .medium))
+                        .tracking(0.5)
+                        .foregroundStyle(selectedTab == tab ? .primary : .secondary)
+                        .padding(.bottom, 4)
+                        .overlay(alignment: .bottom) {
+                            if selectedTab == tab {
+                                Rectangle()
+                                    .fill(Color.primary)
+                                    .frame(height: 2)
+                                    .matchedGeometryEffect(id: "tabIndicator", in: tabIndicator)
+                            }
                         }
-                    }
                 }
-                .buttonStyle(PressableButton())
+                .buttonStyle(.plain)
             }
+            Spacer()
         }
-        .frame(height: 44)
-        .background(Color(nsColor: .init(white: 0.12, alpha: 1)))
     }
 }
 

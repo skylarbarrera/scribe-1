@@ -4,7 +4,7 @@ struct FadingScrollView<Content: View>: View {
     let fadeHeight: CGFloat
     @ViewBuilder let content: () -> Content
 
-    init(fadeHeight: CGFloat = 8, @ViewBuilder content: @escaping () -> Content) {
+    init(fadeHeight: CGFloat = 12, @ViewBuilder content: @escaping () -> Content) {
         self.fadeHeight = fadeHeight
         self.content = content
     }

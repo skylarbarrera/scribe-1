@@ -10,7 +10,7 @@ struct VoicesTab: View {
             if state.speakers.isEmpty {
                 emptyState
             } else {
-                ScrollView {
+                FadingScrollView {
                     LazyVStack(spacing: 0) {
                         // Show user's own voice first if enrolled
                         if let ownSpeaker = ownVoice {
@@ -40,7 +40,7 @@ struct VoicesTab: View {
                 }
             }
 
-            Divider()
+            ListDivider(leadingInset: 0)
 
             // Enrollment form
             enrollmentForm
@@ -66,12 +66,12 @@ struct VoicesTab: View {
     private var emptyState: some View {
         VStack(spacing: 12) {
             Image(systemName: "person.wave.2")
-                .font(.title2)
+                .font(.system(size: 15))
                 .foregroundStyle(.secondary)
-            Text("No Voices Enrolled")
-                .font(.headline)
-            Text("Teach Whisker your voice. It takes 10 seconds and makes transcripts way better.")
-                .font(.caption)
+            Text("No voices enrolled")
+                .font(.system(size: 15, weight: .semibold))
+            Text("No voices enrolled. Record a quick clip to teach Whisker who's who.")
+                .font(.system(size: 13))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
@@ -85,7 +85,7 @@ struct VoicesTab: View {
         VStack(spacing: 8) {
             TextField("Speaker name", text: $viewModel.enrollName)
                 .textFieldStyle(.roundedBorder)
-                .font(.callout)
+                .font(.system(size: 13))
 
             HStack(spacing: 8) {
                 // Record button
@@ -105,7 +105,7 @@ struct VoicesTab: View {
                             Text("Record")
                         }
                     }
-                    .font(.callout)
+                    .font(.system(size: 13))
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
@@ -125,7 +125,7 @@ struct VoicesTab: View {
                         }
                         Text(viewModel.enrollmentSuccess ? "Enrolled!" : "Enroll")
                     }
-                    .font(.callout)
+                    .font(.system(size: 13))
                     .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(PressableButton())
@@ -134,13 +134,13 @@ struct VoicesTab: View {
 
             if let error = viewModel.enrollmentError {
                 Text(error)
-                    .font(.caption2)
+                    .font(.system(size: 11))
                     .foregroundStyle(Color(nsColor: .systemRed))
             }
 
             if viewModel.enrollmentSuccess {
                 Text("Voice enrolled successfully!")
-                    .font(.caption2)
+                    .font(.system(size: 11))
                     .foregroundStyle(Color(nsColor: .systemGreen))
             }
         }
@@ -168,10 +168,10 @@ struct SpeakerRow: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 6) {
                     Text(speaker.name)
-                        .font(.subheadline.weight(.medium))
+                        .font(.system(size: 13, weight: .medium))
                     if isOwnVoice {
                         Text("Your Voice")
-                            .font(.caption2.weight(.medium))
+                            .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 1)
@@ -180,7 +180,7 @@ struct SpeakerRow: View {
                 }
                 if let email = speaker.email {
                     Text(email)
-                        .font(.caption)
+                        .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                 }
             }
